@@ -70,7 +70,6 @@ function Wt(t,e,o,r,n){let s=R("[data-anim]",t).filter(E=>E!==r&&E.parentElement
     running.push({node,animation,to});
     return animation;
   };
-  if(reduced)return {items,from:window.innerHeight-card.getBoundingClientRect().top,tl:{kill(){}}};
   const from=window.innerHeight-card.getBoundingClientRect().top;
   const inline=nodes.map(p=>p.dataset.pop==="mask"&&getComputedStyle(p).display==="inline");
   // Attach all overflow masks first, then read the finished, untranslated layout once.
@@ -84,6 +83,7 @@ function Wt(t,e,o,r,n){let s=R("[data-anim]",t).filter(E=>E!==r&&E.parentElement
     }
     if(inline[index])p.style.display="inline-block";
   });
+  if(reduced)return {items,from,tl:{kill(){}}};
   const cardTop=card.getBoundingClientRect().top;
   const tops=nodes.map(p=>Math.round(((p.closest('form[data-am-enquiry="popup"]')&&p.closest("[data-am-field-row]")||p).getBoundingClientRect().top-cardTop)/8));
   const rows=[...new Set(tops)].sort((a,b)=>a-b);
