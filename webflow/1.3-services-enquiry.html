@@ -1,0 +1,28 @@
+<style id="am-service-enquiry-mobile-spacing">
+@media (max-width:767px) {
+  [data-form-section] form[data-am-enquiry="inline"] [data-am-field-row="area_of_interest"] {
+    align-items:center!important;
+    column-gap:.25rem;
+  }
+}
+</style>
+<script id="am-service-enquiry-whatsapp">
+(() => {
+  const messenger = [...document.querySelectorAll("[data-footer-messengers] a[href]")].find(link =>
+    link.protocol === "https:" && /^(?:wa\.me|(?:api\.|www\.)?whatsapp\.com)$/.test(link.hostname)
+  );
+  if (!messenger) return;
+
+  for (const slot of document.querySelectorAll("[data-form-section] [data-inner-messenger-slot]")) {
+    if (slot.querySelector("a[href]")) continue;
+    const link = document.createElement("a");
+    link.className = "am-home-messenger-button";
+    link.setAttribute("data-home-form-messenger", "");
+    link.href = messenger.href;
+    link.textContent = messenger.textContent.trim();
+    if (messenger.target) link.target = messenger.target;
+    if (messenger.rel) link.rel = messenger.rel;
+    slot.append(link);
+  }
+})();
+</script>
