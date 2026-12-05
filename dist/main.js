@@ -248,7 +248,7 @@ function Re(t){let e=io(),o=null,r=null;function n(a,i){let c=f('[data-popup="'+
           }
         }, () => bitmap.style.removeProperty("opacity"));
       }
-    }, { rootMargin: "3200px 0px" });
+    }, { rootMargin: location.pathname === "/" ? "3200px 0px" : "1000px 0px" });
     frames.forEach(frame => preload.observe(frame));
   }
 
