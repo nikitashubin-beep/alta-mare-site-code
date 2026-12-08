@@ -66,3 +66,21 @@
     transform: translateY(-50%) !important;
   }
 }
+
+@media (max-width: 767px) {
+  [data-popup="enquiry"][data-modal="form"] > [data-popup-card] > [data-modal-close] {
+    box-sizing: border-box;
+    inline-size: 40px;
+    block-size: 40px;
+    top: 8px;
+    right: 8px;
+    background-color: transparent;
+    color: #020838;
+  }
+
+  [data-popup="enquiry"][data-modal="form"] > [data-popup-card] > [data-modal-close] svg {
+    display: block;
+    inline-size: 24px;
+    block-size: 24px;
+  }
+}
