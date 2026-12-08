@@ -25,3 +25,73 @@
     document.head.append(style);
   }
 })();
+
+(() => {
+  const styles = document.createElement('style');
+  styles.id = 'am-inner-enquiry-whatsapp';
+  styles.textContent = `
+    [data-inner-form-direct] [data-inner-messenger-slot] a[data-home-form-messenger] {
+      box-sizing: border-box;
+      inline-size: 92px;
+      min-inline-size: 92px;
+      max-inline-size: none;
+      block-size: 32px;
+      min-block-size: 32px;
+      max-block-size: 32px;
+      padding-inline: 8px;
+      font-size: 14px;
+      border-width: 2px;
+      background-color: transparent !important;
+      color: #020838 !important;
+    }
+
+    @media (max-width: 767px) {
+      [data-inner-form-direct] {
+        grid-template-columns: 92px minmax(0, 1fr);
+      }
+
+      [data-inner-form-direct] > p:last-child {
+        align-self: start;
+        max-inline-size: min(219px, 100%);
+      }
+    }
+
+    @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+      html.am-desktop-hover [data-inner-form-direct] [data-inner-messenger-slot] a[data-home-form-messenger] {
+        transition: inline-size .5s cubic-bezier(.16, 1, .3, 1);
+      }
+
+      html.am-desktop-hover [data-inner-form-direct] [data-inner-messenger-slot] a[data-home-form-messenger]:hover {
+        inline-size: 104px;
+      }
+    }
+  `;
+  document.head.append(styles);
+
+  function syncMessengerLinks() {
+    const buttons = document.querySelectorAll('[data-inner-messenger-slot] a[data-home-form-messenger]');
+    if (!buttons.length) return;
+
+    const source = Array.from(document.querySelectorAll('[data-footer-messengers] a[href]')).find(link => (
+      link.protocol === 'https:' && /^(?:wa\.me|(?:api\.|www\.)?whatsapp\.com)$/.test(link.hostname)
+    ));
+    if (!source) return;
+
+    for (const button of buttons) {
+      button.href = source.href;
+      for (const attribute of ['target', 'rel']) {
+        if (source.hasAttribute(attribute)) {
+          button.setAttribute(attribute, source.getAttribute(attribute));
+        } else {
+          button.removeAttribute(attribute);
+        }
+      }
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', syncMessengerLinks, { once: true });
+  } else {
+    syncMessengerLinks();
+  }
+})();
