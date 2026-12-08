@@ -2,7 +2,7 @@
 [data-am-service-control]{position:relative;display:block;inline-size:var(--am-service-width);max-inline-size:100%;min-inline-size:0;flex:0 1 auto}[data-am-service-control] select.am-form-input{width:100%!important}[data-am-service-placeholder]{position:absolute;z-index:1;inset-block-start:50%;inset-inline-start:var(--am-service-padding);translate:0 -50%;white-space:nowrap;pointer-events:none}
 form[data-am-enquiry=inline] [data-am-field-row] input.am-form-input[name=phone]:focus:placeholder-shown{width:var(--am-phone-example-width, 18ch);margin-inline-end:0;field-sizing:fixed}
 form[data-am-enquiry] input.am-form-input[name="phone"]:focus:placeholder-shown:not([aria-invalid="true"])::placeholder {
-  color: rgba(2, 8, 56, 0.5);
+  color: var(--_am-pilot---text--on-light--secondary, rgba(2, 8, 56, 0.5));
   opacity: 1;
 }
 
