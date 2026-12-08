@@ -36,3 +36,9 @@ form[data-am-enquiry=inline] [data-am-field-row] input.am-form-input[name=phone]
     line-height: 18px;
   }
 }
+
+@media (width < 1280px) {
+  .section_project-hero > a[data-back] {
+    display: none !important;
+  }
+}
