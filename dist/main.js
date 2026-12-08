@@ -100,9 +100,24 @@ function da(){const e=O(".am-filler-media[data-parallax-frame], .am-home-form-me
 
   const install = () => {
     if (document.querySelector('.section_404')) return;
-    const stripe = document.querySelector('footer.am-footer > .am-figma-stripe[data-am-illustration]');
-    if (!stripe) return;
+    const footer = document.querySelector('footer.am-footer');
+    if (!footer) return;
+    const getStripe = () => footer.querySelector(':scope > .am-figma-stripe[data-am-illustration]');
+    if (getStripe()) {
+      mount(footer);
+      return;
+    }
 
+    // The existing footer renderer adds the stripe after the footer markup is ready.
+    const observer = new MutationObserver(() => {
+      if (!getStripe()) return;
+      observer.disconnect();
+      mount(footer);
+    });
+    observer.observe(footer, { childList: true });
+  };
+
+  const mount = (footer) => {
     const style = document.createElement('style');
     style.id = 'am-ios-footer-edge';
     style.textContent = `
@@ -146,7 +161,7 @@ function da(){const e=O(".am-filler-media[data-parallax-frame], .am-home-form-me
     const marker = document.createElement('div');
     marker.id = 'am-footer-toolbar-marker';
     marker.setAttribute('aria-hidden', 'true');
-    stripe.parentElement.append(marker);
+    footer.append(marker);
     const edge = document.createElement('div');
     edge.id = 'am-footer-toolbar-edge';
     edge.setAttribute('aria-hidden', 'true');
