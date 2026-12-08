@@ -52,3 +52,35 @@ form[data-am-enquiry] input.am-form-input[name="phone"]:focus:placeholder-shown[
     display: none !important;
   }
 }
+
+.section_journal-list .am-journal-group > .am-journal-more.am-ui-button {
+  --am-journal-more-fill: var(--_am-pilot---bg--taupe, #e5dcc8);
+}
+
+.section_journal-list .am-journal-group > .am-journal-more.am-ui-button::before {
+  background-color: var(--am-journal-more-fill) !important;
+}
+
+.section_journal-list .am-journal-group > .am-journal-more.am-ui-button .am-ui-roll-line {
+  color: var(--_am-pilot---text--on-light--primary, #020838) !important;
+}
+
+.section_journal-list .am-journal-group > .am-journal-more.am-ui-button:focus-visible {
+  border-color: var(--am-journal-more-fill);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html.am-desktop-hover .section_journal-list .am-journal-group > .am-journal-more.am-ui-button:hover {
+    border-color: var(--am-journal-more-fill);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html.am-desktop-hover .section_journal-list .am-journal-group > .am-journal-more.am-ui-button {
+    transition: padding-inline var(--am-button-ease), min-width var(--am-button-ease);
+  }
+
+  html.am-desktop-hover .section_journal-list .am-journal-group > .am-journal-more.am-ui-button:hover {
+    min-width: calc(6.0625rem + 0.75rem);
+  }
+}
