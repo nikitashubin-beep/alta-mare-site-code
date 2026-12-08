@@ -84,3 +84,33 @@ form[data-am-enquiry] input.am-form-input[name="phone"]:focus:placeholder-shown[
     min-width: calc(6.0625rem + 0.75rem);
   }
 }
+
+body .section_journal-hero {
+  isolation: isolate;
+  background-image: none;
+}
+
+.section_journal-hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto auto;
+  width: min(100%, 1081px);
+  aspect-ratio: 390 / 122;
+  pointer-events: none;
+  background: url("https://cdn.prod.website-files.com/6afb00abc11032675141859c/6b183c3b0bce8a30641c834e_alta-mare-journal-pattern-mobile.svg") no-repeat right top / 100% 100%;
+}
+
+@media (min-width: 768px) {
+  .section_journal-hero::before {
+    aspect-ratio: 768 / 239;
+    background-image: url("https://cdn.prod.website-files.com/6afb00abc11032675141859c/6b183c3b8eb86052e8cc4aa1_alta-mare-journal-pattern-tablet.svg");
+  }
+}
+
+@media (min-width: 1280px) {
+  .section_journal-hero::before {
+    aspect-ratio: 1081 / 337;
+    background-image: url("https://cdn.prod.website-files.com/6afb00abc11032675141859c/6b183c3bfe5e9029d1a4ca1f_alta-mare-journal-pattern-desktop.svg");
+  }
+}
