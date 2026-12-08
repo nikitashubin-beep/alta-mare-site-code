@@ -114,3 +114,66 @@ body .section_journal-hero {
     background-image: url("https://cdn.prod.website-files.com/6afb00abc11032675141859c/6b183c3bfe5e9029d1a4ca1f_alta-mare-journal-pattern-desktop.svg");
   }
 }
+
+@media (width < 1280px) {
+  [data-adaptive-menu] > .am-menu-panel {
+    --am-menu-gutter: 16px;
+    --am-menu-top-inset: 20px;
+    --am-menu-top-height: 29px;
+    --am-menu-top-gap: 80px;
+    --am-menu-label-gap: 8px;
+    --am-menu-section-gap: 32px;
+    --am-menu-row-height: 40px;
+    --am-menu-row-type: 29px;
+    padding-block: var(--am-menu-top-inset) 48px;
+    padding-inline: var(--am-menu-gutter) !important;
+  }
+
+  [data-adaptive-menu] > .am-menu-panel > .am-menu-top {
+    block-size: var(--am-menu-top-height);
+    margin-block-end: var(--am-menu-top-gap);
+  }
+
+  [data-adaptive-menu] > .am-menu-panel > .am-home-services-caption {
+    margin-block-end: var(--am-menu-label-gap);
+  }
+
+  [data-adaptive-menu] > .am-menu-panel > nav + .am-home-services-caption {
+    margin-block-start: var(--am-menu-section-gap);
+  }
+
+  [data-adaptive-menu] > .am-menu-panel > nav {
+    margin-inline: calc(-1 * var(--am-menu-gutter));
+  }
+
+  [data-adaptive-menu] > .am-menu-panel > nav > a {
+    box-sizing: border-box;
+    display: flex !important;
+    align-items: center;
+    min-block-size: calc(var(--am-menu-row-height) + 1px);
+    margin-inline: 0 !important;
+    padding: 0 var(--am-menu-gutter) !important;
+    border-bottom: 1px solid currentColor !important;
+    font: 400 var(--am-menu-row-type) / 1 "Season Mix", serif !important;
+    letter-spacing: 0;
+    white-space: normal;
+  }
+
+  [data-adaptive-menu].am-menu-layer > .am-menu-panel > [data-menu-contacts] {
+    margin: auto 0 0 !important;
+    padding-block-start: var(--am-menu-section-gap);
+  }
+}
+
+@media (768px <= width < 1280px) {
+  [data-adaptive-menu] > .am-menu-panel {
+    --am-menu-gutter: 24px;
+    --am-menu-top-inset: 28px;
+    --am-menu-top-height: 40px;
+    --am-menu-top-gap: 88px;
+    --am-menu-label-gap: 16px;
+    --am-menu-section-gap: 48px;
+    --am-menu-row-height: 48px;
+    --am-menu-row-type: 48px;
+  }
+}
