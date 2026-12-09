@@ -54,7 +54,12 @@ function installNdaReveal() {
     const button = k(':scope > a[data-btn][data-popup-open="enquiry"]', group);
     const text = O(":scope > :is(.am-pilot-nda-caption,.am-pilot-nda-title,.am-pilot-nda-note)[data-anim]", group);
     if (!button || !text.length) continue;
-    const initialStyle = { opacity: button.style.opacity, pointerEvents: button.style.pointerEvents };
+    const initialStyle = {
+      clipPath: button.style.clipPath,
+      pointerEvents: button.style.pointerEvents,
+      transform: button.style.transform,
+      transitionProperty: button.style.transitionProperty,
+    };
     let timeline;
     let trigger;
     let preparationFrame = 0;
@@ -97,7 +102,15 @@ function installNdaReveal() {
         return;
       }
       group.setAttribute("data-anim-played", "");
-      timeline.to(button, { opacity: 1, duration: .3, ease: "am-soft" });
+      // Match the downward translate with the bottom inset to keep the mask edge fixed.
+      timeline.fromTo(button, { yPercent: 100, clipPath: "inset(0% 0% 100% 0%)" }, {
+        yPercent: 0,
+        clipPath: "inset(0% 0% 0% 0%)",
+        duration: .55,
+        ease: "am-soft",
+        immediateRender: false,
+        clearProps: "transform",
+      });
       timeline.play();
     };
     ndaGroups.set(group, () => {
@@ -110,7 +123,11 @@ function installNdaReveal() {
     });
     if (reduce.matches || button.matches(":focus")) finish();
     else {
-      Object.assign(button.style, { opacity: "0", pointerEvents: "none" });
+      Object.assign(button.style, {
+        clipPath: "inset(0% 0% 100% 0%)",
+        pointerEvents: "none",
+        transitionProperty: "none",
+      });
       button.addEventListener("focus", finish, { once: true });
       reduce.addEventListener("change", onMotionChange);
     }
