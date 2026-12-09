@@ -192,3 +192,9 @@ body .section_journal-hero {
     --am-menu-header-height: 92px;
   }
 }
+
+/* Extend the clipped fill past the resting edge so fractional pixels stay hidden. */
+[data-explore-service-menu] > .am-button[data-btn] > [data-btn-fill] {
+  inset-block-end: -1px;
+  background-color: var(--_am-pilot---bg--taupe, #e5dcc8) !important;
+}
