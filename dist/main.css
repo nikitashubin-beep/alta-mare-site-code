@@ -359,3 +359,8 @@ body .section_journal-hero {
     font: 400 0.875rem / 1 "Inter Tight", sans-serif;
   }
 }
+/* The preceding service list already provides the gap before Selected Works. */
+main > .section_service-items + .section_projects {
+  margin-block-start: 0;
+  padding-block-start: 0;
+}
