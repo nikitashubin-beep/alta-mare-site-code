@@ -347,6 +347,7 @@ body .section_journal-hero {
     align-items: flex-start;
     gap: 0.25rem;
     padding-inline: 0;
+    padding-block-end: 0;
   }
 
   [data-adaptive-menu] [data-menu-contacts] > a {
