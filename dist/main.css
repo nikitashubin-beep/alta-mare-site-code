@@ -391,7 +391,7 @@ main > .section_service-items + .section_projects {
   }
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1280px) {
   body:has(.section_service-hero) .section_projects .am-work-filter .am-work-filter-menu[data-dropdown-panel] {
     /* The service intro's inset is max(0px, 50% - 320px) of the intro width.
        Relative to the resulting filter width, the same inset is max(0px, 100% - 640px). */
