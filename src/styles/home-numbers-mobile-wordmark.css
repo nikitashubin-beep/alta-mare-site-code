@@ -1,0 +1,38 @@
+@media (max-width: 767px) {
+  .section_home-numbers[data-numbers] .am-numbers-wordmark-mask {
+    height: 240px;
+    mask-image: linear-gradient(to bottom, #000 120px, transparent 240px) !important;
+  }
+
+  .section_home-numbers[data-numbers] [data-numbers-wordmark] {
+    position: relative;
+    top: 16px;
+    font-size: 240px;
+    line-height: .85;
+    letter-spacing: -.035em;
+    opacity: .4;
+  }
+}
+
+@media (width < 768px) {
+  .section_home-numbers[data-numbers] .am-numbers-wordmark-mask[data-am-scroll-layer] {
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+  }
+
+  .section_home-numbers[data-numbers] .am-numbers-wordmark-mask[data-am-scroll-layer]::after {
+    inset-block-start: 50%;
+  }
+
+  .section_home-numbers[data-numbers] [data-numbers-wordmark] {
+    text-box-trim: trim-both;
+    text-box-edge: cap alphabetic;
+  }
+}
+
+@media (width < 768px) and (prefers-reduced-motion: reduce) {
+  .section_home-numbers[data-numbers] [data-numbers-wordmark],
+  .section_home-numbers[data-numbers] [data-numbers-wordmark] .am-char {
+    transform: none !important;
+  }
+}
