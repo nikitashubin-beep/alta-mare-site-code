@@ -1,0 +1,5 @@
+/* The preceding service list already provides the gap before Selected Works. */
+main > .section_service-items + .section_projects {
+  margin-block-start: 0;
+  padding-block-start: 0;
+}
