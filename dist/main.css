@@ -148,8 +148,8 @@ body .section_journal-hero {
     background-color: var(--_am-pilot---bg--orange, #f95f00);
   }
 
-  html:has([data-adaptive-menu][data-ui-open] > .am-menu-panel:not([inert])),
-  body:has([data-adaptive-menu][data-ui-open] > .am-menu-panel:not([inert])) {
+  html:has([data-adaptive-menu][data-ui-open]:not([hidden])),
+  body:has([data-adaptive-menu][data-ui-open]:not([hidden])) {
     background-color: var(--_am-pilot---bg--orange, #f95f00) !important;
   }
 
@@ -340,15 +340,6 @@ body .section_journal-hero {
     overflow: auto;
     overscroll-behavior: contain;
     scrollbar-width: none;
-  }
-
-  [data-adaptive-menu].am-menu-layer::after {
-    content: "";
-    position: absolute;
-    inset: 0 0 auto;
-    height: 4px;
-    background: linear-gradient(to right, #f95f00 var(--menu-progress, 0%), #fac43b 0);
-    pointer-events: none;
   }
 
   html [data-adaptive-menu].am-menu-layer > .am-menu-panel {
@@ -595,4 +586,61 @@ body main > .section_project-hero ~ .section_projects {
       min-block-size: 1px;
     }
   }
+}
+.section_home-faq [data-faq-item] .am-faq-question-figma > [data-faq-icon].am-faq-icon-figma {
+  /* FAQ keeps its 20px line height while the row padding scales on wide screens. */
+  top: calc(.90625rem + 10.5px) !important;
+  translate: 0 -50%;
+}
+
+@media (width < 768px) {
+  .section_home-faq [data-faq-item] .am-faq-question-figma > [data-faq-icon].am-faq-icon-figma {
+    /* The 32px minimum centers one 18px line. Wrapped lines start at the top. */
+    top: calc(.59375rem + max(0px, (2.25rem - 100%) * 1.75)) !important;
+  }
+}
+
+.section_service-items h3:has(> [data-service-toggle]) > [data-faq-icon] {
+  --am-service-toggle-padding: .75rem;
+  top: calc(var(--am-service-toggle-padding) + .65625rem) !important;
+}
+
+@media (min-width: 80rem) {
+  .section_service-items h3:has(> [data-service-toggle]) > [data-faq-icon] {
+    --am-service-toggle-padding: 1.375rem;
+  }
+}
+
+body:has([data-adaptive-menu][data-ui-open]:not([hidden])) [data-header] [data-wake] {
+  visibility: hidden;
+}
+
+[data-adaptive-menu][data-ui-open].am-menu-layer::after {
+  content: none;
+}
+
+[data-am-menu-toolbar-edge] {
+  display: none;
+}
+
+html:not(.is-preload, .is-cover):has([data-adaptive-menu][data-ui-open]:not([hidden]))
+[data-am-menu-toolbar-edge] {
+  display: block;
+  position: fixed;
+  inset-inline: 0;
+  block-size: 12px;
+  z-index: 2147483647;
+  pointer-events: none;
+  background-color: var(--_am-pilot---bg--orange, #f95f00);
+  /* WebKit can sample the opaque color without painting a second strip. */
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+[data-am-menu-toolbar-edge="top"] {
+  inset-block-start: 0;
+}
+
+[data-am-menu-toolbar-edge="bottom"] {
+  inset-block-end: 0;
 }
