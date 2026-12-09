@@ -596,3 +596,25 @@ body main > .section_project-hero ~ .section_projects {
     }
   }
 }
+.section_home-faq [data-faq-item] .am-faq-question-figma > [data-faq-icon].am-faq-icon-figma {
+  top: 1.5625rem !important;
+  translate: 0 -50%;
+}
+
+@media (width < 768px) {
+  .section_home-faq [data-faq-item] .am-faq-question-figma > [data-faq-icon].am-faq-icon-figma {
+    /* The 32px minimum centers one 18px line. Wrapped lines start at the top. */
+    top: calc(.59375rem + max(0px, (2.25rem - 100%) * 1.75)) !important;
+  }
+}
+
+.section_service-items h3:has(> [data-service-toggle]) > [data-faq-icon] {
+  --am-service-toggle-padding: .75rem;
+  top: calc(var(--am-service-toggle-padding) + .65625rem) !important;
+}
+
+@media (min-width: 80rem) {
+  .section_service-items h3:has(> [data-service-toggle]) > [data-faq-icon] {
+    --am-service-toggle-padding: 1.375rem;
+  }
+}
