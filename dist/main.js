@@ -715,7 +715,7 @@ t?d(t,{opacity:0},{opacity:1},.32,0,"linear"):d(a,{backgroundColor:r},{backgroun
     const allLetters = split.chars.filter(char => char.textContent.trim());
     const letters = allLetters.slice(0, visibleLetterCount);
     const suffix = allLetters.slice(visibleLetterCount);
-    const glyphContext = document.createElement('canvas').getContext('2d');
+    const glyphContext = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
     const hasTouchLayer = matchMedia('(pointer:coarse) and (hover:none)').matches;
     if (hasTouchLayer) {
       amTouchScrollStyles();
@@ -731,6 +731,42 @@ t?d(t,{opacity:0},{opacity:1},.32,0,"linear"):d(a,{backgroundColor:r},{backgroun
     const opening = .45;
     let geometry;
     let lastProgress;
+    let measuredGlyph;
+
+    const inkRightOf = (letter, fallback) => {
+      if (!glyphContext) return fallback;
+      const { fontStyle, fontWeight, fontSize, fontFamily } = getComputedStyle(letter);
+      const font = fontStyle + ' ' + fontWeight + ' ' + fontSize + ' ' + fontFamily;
+      const glyph = letter.textContent;
+      const key = font + ' ' + glyph;
+      if (measuredGlyph?.key === key) return measuredGlyph.right;
+
+      glyphContext.font = font;
+      const metrics = glyphContext.measureText(glyph);
+      let right = metrics.actualBoundingBoxRight || fallback;
+      if (Math.abs(right - metrics.width) < .02) {
+        // Some engines report the advance instead of the ink. Read only the glyph's trailing strip.
+        const size = parseFloat(fontSize);
+        const left = Math.floor(metrics.width - size * .14);
+        const width = Math.ceil(size * .2);
+        const height = Math.ceil(size);
+        const canvas = glyphContext.canvas;
+        canvas.width = width;
+        canvas.height = height;
+        glyphContext.font = font;
+        glyphContext.fillText(glyph, -left, size * .82);
+        const rgba = glyphContext.getImageData(0, 0, width, height).data;
+        findInk: for (let x = width - 1; x >= 0; x--) {
+          for (let y = 0; y < height; y++) {
+            if (rgba[(y * width + x) * 4 + 3] < 32) continue;
+            right = left + x + 1;
+            break findInk;
+          }
+        }
+      }
+      measuredGlyph = { key, right };
+      return right;
+    };
 
     const render = progress => {
       if (!geometry || progress === lastProgress) return;
@@ -761,12 +797,7 @@ t?d(t,{opacity:0},{opacity:1},.32,0,"linear"):d(a,{backgroundColor:r},{backgroun
       if (!lastBox || !viewportWidth || !viewportHeight || !passHeight) return;
       const centers = boxes.map(box => box.left - wordmarkLeft + box.width / 2);
       const originX = wordmarkLeft - Number(gsap.getProperty(wordmark, 'x'));
-      let inkRight = lastBox.width;
-      if (glyphContext) {
-        const { fontStyle, fontWeight, fontSize, fontFamily } = getComputedStyle(lastLetter);
-        glyphContext.font = fontStyle + ' ' + fontWeight + ' ' + fontSize + ' ' + fontFamily;
-        inkRight = glyphContext.measureText(lastLetter.textContent).actualBoundingBoxRight || inkRight;
-      }
+      const inkRight = inkRightOf(lastLetter, lastBox.width);
       const travel = Math.max(0, originX + lastBox.left - wordmarkLeft + inkRight - maskBounds.right);
       const referenceRate = Math.max(0, wordmark.scrollWidth - viewportWidth) * re.travel * passHeight
         / (viewportHeight + sectionBounds.height);
@@ -800,7 +831,10 @@ t?d(t,{opacity:0},{opacity:1},.32,0,"linear"):d(a,{backgroundColor:r},{backgroun
     });
     if (!geometry) measure(trigger);
 
-    const refreshFonts = () => trigger.refresh();
+    const refreshFonts = () => {
+      measuredGlyph = undefined;
+      trigger.refresh();
+    };
     document.fonts?.addEventListener('loadingdone', refreshFonts);
     return () => {
       document.fonts?.removeEventListener('loadingdone', refreshFonts);
