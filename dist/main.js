@@ -714,37 +714,44 @@ t?d(t,{opacity:0},{opacity:1},.32,0,"linear"):d(a,{backgroundColor:r},{backgroun
     gsap.set(wordmark, { x: 0, ...(hasTouchLayer && { force3D: true }) });
     const setX = gsap.quickSetter(wordmark, 'x', 'px');
     const setY = letters.map(char => gsap.quickSetter(char, 'yPercent'));
-    const revealLead = 0.18;
     let geometry;
     let lastProgress;
 
     const render = progress => {
       if (!geometry || progress === lastProgress) return;
       lastProgress = progress;
-      const { centers, travel, sweepWidth, sweepDistance } = geometry;
-      const sweep = centers[0] + sweepDistance * progress;
-      const horizontalProgress = clamp((progress - revealLead) / (1 - revealLead));
-      setX(-travel * horizontalProgress);
+      const { centers, originX, travel, viewportWidth, sweepWidth, maskOffsetY, passHeight, revealHeight } = geometry;
+      const x = -travel * progress;
+      const maskEntry = clamp((progress * passHeight - maskOffsetY) / revealHeight);
+      const sweep = maskEntry * viewportWidth - originX - x;
+      setX(x);
       centers.forEach((center, index) => {
-        const reveal = progress === 1 ? 1 : ease(clamp((sweep - center) / sweepWidth));
-        setY[index](100 * (1 - reveal));
+        setY[index](100 * (1 - ease(clamp((sweep - center) / sweepWidth))));
       });
     };
 
     const measure = trigger => {
       const viewportWidth = window.innerWidth;
+      const viewportHeight = window.innerHeight;
       const wordmarkLeft = wordmark.getBoundingClientRect().left;
+      const sectionBounds = section.getBoundingClientRect();
+      const passHeight = Math.min(sectionBounds.height, viewportHeight);
       const centers = letters.map(char => {
         const bounds = char.getBoundingClientRect();
         return bounds.left - wordmarkLeft + bounds.width / 2;
       });
-      if (!centers.length) return;
-      const sweepWidth = viewportWidth * (1 - re.fullAt);
+      if (!centers.length || !viewportWidth || !viewportHeight || !passHeight) return;
       geometry = {
         centers,
-        travel: Math.max(0, wordmark.scrollWidth - viewportWidth) * re.travel,
-        sweepWidth,
-        sweepDistance: centers.at(-1) - centers[0] + sweepWidth,
+        originX: wordmarkLeft - Number(gsap.getProperty(wordmark, 'x')),
+        // Play the reference's first visible interval, then hold at our existing deadline.
+        travel: Math.max(0, wordmark.scrollWidth - viewportWidth) * re.travel * passHeight
+          / (viewportHeight + sectionBounds.height),
+        viewportWidth,
+        sweepWidth: viewportWidth * (1 - re.fullAt),
+        maskOffsetY: mask.getBoundingClientRect().top - sectionBounds.top,
+        passHeight,
+        revealHeight: viewportHeight * (1 - parseFloat(re.enterEnd) / 100),
       };
       lastProgress = undefined;
       render(trigger.progress);
