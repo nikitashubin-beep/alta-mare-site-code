@@ -242,3 +242,35 @@ body .section_journal-hero {
     overflow-wrap: anywhere;
   }
 }
+
+[data-popup="enquiry"][data-modal="form"].am-modal-layer:has(> [data-am-proposal-backdrop]) {
+  background-color: transparent !important;
+}
+
+[data-popup="enquiry"][data-modal="form"] > [data-am-proposal-backdrop] {
+  position: absolute;
+  inset: 0;
+  background-color: rgb(0 0 0 / 20%);
+  pointer-events: none;
+}
+
+@media (max-width: 767px) {
+  [data-popup="enquiry"][data-modal="form"] > .am-modal-card[data-popup-card] > [data-modal-close] {
+    position: sticky !important;
+    inset: auto !important;
+    inset-block-start: -24px !important;
+    order: -1;
+    align-self: flex-end;
+    flex: 0 0 40px;
+    /* Offset the 32px scrollport padding and the 40px button's flex space. */
+    margin-block: -24px -16px;
+    margin-inline: 0 8px;
+    z-index: 5;
+    background-color: var(--_am-pilot---bg--orange, #f95f00);
+  }
+
+  [data-popup="enquiry"][data-modal="form"] > .am-modal-card[data-am-outcome-panel] > [data-modal-close] {
+    inset-block-start: 8px !important;
+    margin-block: 0 -40px;
+  }
+}
