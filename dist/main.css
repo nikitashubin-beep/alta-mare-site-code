@@ -428,3 +428,66 @@ main > .section_service-items + .section_projects {
     padding-block-start: 12rem;
   }
 }
+.am-cookie-native[data-cookie-consent][data-cookie-ready] {
+  background-color: #fff4de;
+}
+
+.am-cookie-native[data-cookie-consent][data-cookie-ready] > p {
+  color: #000;
+  font: 400 15px / 20px "Inter Tight", sans-serif;
+  letter-spacing: 0;
+}
+
+.am-cookie-native[data-cookie-consent][data-cookie-ready] > p a:any-link {
+  color: inherit;
+  font-family: inherit;
+  text-decoration: none !important;
+}
+
+.am-cookie-native[data-cookie-consent][data-cookie-ready] .am-cookie-privacy-term {
+  font-family: "Season Mix", serif;
+  text-decoration: underline solid currentColor;
+  text-decoration-thickness: .04em;
+  text-underline-offset: .24em;
+}
+
+@media (width >= 768px) {
+  .am-cookie-native[data-cookie-consent][data-cookie-ready] > p {
+    margin-inline-end: 8px;
+  }
+
+  .am-cookie-native[data-cookie-consent][data-cookie-ready] [data-cookie-actions] > button {
+    inline-size: auto;
+    padding-inline: 12px;
+  }
+
+  .am-cookie-native[data-cookie-consent][data-cookie-ready] [data-cookie-choice="declined"] {
+    min-inline-size: 69px;
+  }
+
+  .am-cookie-native[data-cookie-consent][data-cookie-ready] [data-cookie-choice="accepted"] {
+    min-inline-size: 67px;
+  }
+}
+
+@media (width < 768px) {
+  .am-cookie-native[data-cookie-consent][data-cookie-ready] {
+    padding: 16px 8px 8px;
+  }
+
+  .am-cookie-native[data-cookie-consent][data-cookie-ready] > p {
+    min-block-size: 37px;
+    margin-inline: 8px;
+    font-size: 14px;
+    line-height: 18px;
+  }
+
+  .am-cookie-native[data-cookie-consent][data-cookie-ready] [data-cookie-actions] {
+    margin-block-start: 24px;
+  }
+
+  .am-cookie-native[data-cookie-consent][data-cookie-ready] [data-cookie-actions] > button {
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+}
