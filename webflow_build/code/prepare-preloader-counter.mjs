@@ -56,7 +56,16 @@ async function Xt(criticalReady, advance) {
     });
   }
 
-  paint();
+  if (digits && advance > 0) {
+    const transition = digits.style.transition;
+    digits.style.transition = 'none';
+    paint();
+    // Commit the fallback's current row before restoring normal digit transitions.
+    void getComputedStyle(digits).transform;
+    digits.style.transition = transition;
+  } else {
+    paint();
+  }
   const assets = Promise.race([criticalReady, me(2100)]).then(() => { ready = true; });
   try {
     const sweep = gsap.to(progress, { value: 1, duration: 1 - advance, ease: 'am-soft', onUpdate: paint });
