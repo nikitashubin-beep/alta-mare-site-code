@@ -415,3 +415,10 @@ main > .section_service-items + .section_projects {
     width: calc(100% - 3rem);
   }
 }
+@media (768px <= width < 1280px) {
+  nav.am-breadcrumbs + footer.am-footer,
+  nav.am-breadcrumbs + div > footer.am-footer {
+    /* Overlap the two navy paints without moving the breadcrumbs or footer. */
+    box-shadow: 0 -1px 0 var(--_am-pilot---bg--navy, #020838);
+  }
+}
