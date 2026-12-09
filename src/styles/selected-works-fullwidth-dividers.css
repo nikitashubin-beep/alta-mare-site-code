@@ -27,3 +27,19 @@
 .section_projects .am-work-filter .am-work-filter-menu [role="option"]::before {
   inset-inline: calc(-1 * var(--am-work-filter-leading)) calc(-1 * var(--am-work-filter-gutter));
 }
+
+/* Above the Home intro's 120rem cap, bleed beyond its centered content. */
+@media (min-width: 2560px) {
+  .section_projects-1 {
+    container-type: inline-size;
+  }
+
+  .section_projects-1 .am-work-filter .am-work-filter-menu,
+  .section_projects-1 .am-work-filter .am-work-filter-menu :is([role="listbox"], [role="option"]) {
+    overflow: visible clip;
+  }
+
+  .section_projects-1 .am-work-filter .am-work-filter-menu [role="option"]::before {
+    inset-inline: calc(-1 * max(0px, (100cqi - 100%) / 2));
+  }
+}
