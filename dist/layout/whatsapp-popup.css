@@ -84,3 +84,100 @@
     block-size: 24px;
   }
 }
+
+/* Match the shared form CTA when an inline submission fails. */
+html .w-form-fail:not(:where([data-popup] *)) .am-response-direct a[data-btn]:is([href*="//wa.me/"], [href*="whatsapp.com/"]) {
+  --am-whatsapp-hover-ease: .5s cubic-bezier(.16, 1, .3, 1);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  box-sizing: border-box;
+  inline-size: 92px !important;
+  min-inline-size: 92px !important;
+  max-inline-size: none !important;
+  block-size: 32px;
+  min-block-size: 32px;
+  max-block-size: 32px;
+  flex-shrink: 0;
+  padding-inline: 8px !important;
+  border: 2px solid #020838 !important;
+  border-radius: 0;
+  background: transparent !important;
+  color: #020838 !important;
+  font-size: 14px;
+
+  &::before {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    display: block !important;
+    content: "";
+    background: var(--_am-pilot---bg--taupe, #e5dcc8) !important;
+    transform: translateY(100%) !important;
+    pointer-events: none;
+  }
+
+  & [data-btn-fill] {
+    display: none !important;
+  }
+
+  & .roll-stack {
+    transform: none !important;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #020838;
+    outline-offset: 2px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    html.am-desktop-hover &:hover {
+      background: transparent !important;
+      border-color: #020838 !important;
+    }
+
+    html.am-desktop-hover &:hover::before {
+      transform: translateY(0) !important;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    html.am-desktop-hover & {
+      transition: inline-size var(--am-whatsapp-hover-ease), padding-inline var(--am-whatsapp-hover-ease);
+    }
+
+    html.am-desktop-hover &::before,
+    html.am-desktop-hover & .roll-stack {
+      transition: transform var(--am-whatsapp-hover-ease) !important;
+    }
+
+    html.am-desktop-hover &:hover {
+      inline-size: 104px !important;
+      padding-inline: 14px !important;
+    }
+
+    html.am-desktop-hover &:hover .roll-stack {
+      transform: translateY(-50%) !important;
+    }
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) {
+  html.am-desktop-hover a[data-home-form-messenger]:is([href*="//wa.me/"], [href*="whatsapp.com/"]) {
+    transition: none !important;
+
+    & [data-btn-fill] {
+      display: none !important;
+    }
+
+    & .roll-stack {
+      transform: none !important;
+      transition: none !important;
+    }
+
+    &:hover {
+      background: var(--_am-pilot---bg--taupe, #e5dcc8) !important;
+      border-color: #020838 !important;
+    }
+  }
+}
