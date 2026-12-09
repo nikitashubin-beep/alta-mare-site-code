@@ -14,12 +14,14 @@ const marker = 'function K(e,t=e.getAttribute("data-anim"),a=!0,r){e.style.visib
 const patch = `
 function useStableErrorTitleFont(title) {
   const fonts = document.fonts;
-  if (!fonts || fonts.status !== 'loading') return;
-  const { fontSize, fontStyle, fontWeight, fontFamily } = getComputedStyle(title);
+  if (!fonts) return;
+  const { fontFamily } = getComputedStyle(title);
   const familyEnd = fontFamily.indexOf(',');
   if (familyEnd < 0) return;
-  const primaryFamily = fontFamily.slice(0, familyEnd);
-  if (!fonts.check(\`\${fontStyle} \${fontWeight} \${fontSize} \${primaryFamily}\`, title.textContent)) {
+  const normalizeFamily = family => family.replace(/["']/g, '').trim().toLowerCase();
+  const primaryFamily = normalizeFamily(fontFamily.slice(0, familyEnd));
+  const faces = [...fonts].filter(face => normalizeFamily(face.family) === primaryFamily);
+  if (faces.length && faces.every(face => face.status !== 'loaded')) {
     // Entry has already passed its font deadline. Keep the current fallback for this visit.
     title.style.fontFamily = fontFamily.slice(familyEnd + 1).trim();
   }
