@@ -1016,6 +1016,17 @@ d==="preload"?entryReady(T).then(()=>{oe(ce.visited,"1"),_("anchor",C),A(),gt(l,
       /CriOS|FxiOS|EdgiOS|OPiOS/.test(ua)) return;
 
   const install = () => {
+    const header = document.querySelector('[data-header]');
+    const menu = document.querySelector('[data-adaptive-menu]');
+    if (header && menu) {
+      for (const [side, host] of [['top', header], ['bottom', menu]]) {
+        const edge = document.createElement('div');
+        edge.dataset.amMenuToolbarEdge = side;
+        edge.setAttribute('aria-hidden', 'true');
+        host.append(edge);
+      }
+    }
+
     if (document.querySelector('.section_404')) return;
     const footer = document.querySelector('footer.am-footer');
     if (!footer) return;
