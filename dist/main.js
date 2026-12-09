@@ -48,13 +48,16 @@
     }
   `,document.head.append(e)}function ot(e,t){Re();const a=e.parentElement;if(a&&!a.matches(".anim-mask, [data-anim-mask]")){const r=document.createElement("span");r.className="anim-mask",e.before(r),r.append(e)}return t==="inline"&&(e.style.display="inline-block"),e.style.visibility="visible",e.dataset.amInlineMask="parked",{el:e,kind:"enquiry-mask"}}function st(e,t,a,r){e.style.setProperty("--am-inline-mask-duration",r+"s"),t.call(()=>{e.dataset.amInlineMask="play";const n=o=>{o.target!==e||o.animationName!=="am-inline-mask-open"||(e.removeAttribute("data-am-inline-mask"),e.style.removeProperty("--am-inline-mask-duration"),e.removeEventListener("animationend",n),e.removeEventListener("animationcancel",n))};e.addEventListener("animationend",n),e.addEventListener("animationcancel",n)},[],a)}function lt(e,t,a,r){Re(),e.style.setProperty("--am-form-line-duration",r+"s"),e.dataset.amFormLine="parked",t.call(()=>{e.dataset.amFormLine="play"},[],a)}const amDirectBlockMotion = new WeakMap();
 const amAfterSubmitGap = .06;
+const whatsappLink = 'a:is([href*="//wa.me/"], [href*="whatsapp.com/"])';
 
 function findWhatsAppBlock(scope, selector) {
   const block = scope && k(selector, scope);
-  return block && k('a:is([href*="//wa.me/"], [href*="whatsapp.com/"])', block) ? block : null;
+  return block && k(whatsappLink, block) ? block : null;
 }
 
 function prepareWhatsAppBlock(block) {
+  // Shared button enhancement can add animation attributes after startup.
+  O('[data-anim], [data-pop], p, small, ' + whatsappLink, block).forEach(item => { item.style.visibility = 'visible'; });
   const existing = amDirectBlockMotion.get(block);
   if (existing) return existing;
 
@@ -91,7 +94,6 @@ function prepareWhatsAppBlock(block) {
     reset() { finish(); amDirectBlockMotion.delete(block); },
   };
   amDirectBlockMotion.set(block, control);
-  O('[data-anim], [data-pop]', block).forEach(item => { item.style.visibility = 'visible'; });
   if (motion.matches || block.contains(document.activeElement)) finish();
   else {
     // Leave the layout box intact until its scroll observer has recorded the entry.
