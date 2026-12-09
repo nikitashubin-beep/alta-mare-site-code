@@ -12,13 +12,16 @@ if (blob !== '41ccb209cf3a46623cad21a9f77999ec26779894') {
 
 const helpers = `const amDirectBlockMotion = new WeakMap();
 const amAfterSubmitGap = .06;
+const whatsappLink = 'a:is([href*="//wa.me/"], [href*="whatsapp.com/"])';
 
 function findWhatsAppBlock(scope, selector) {
   const block = scope && k(selector, scope);
-  return block && k('a:is([href*="//wa.me/"], [href*="whatsapp.com/"])', block) ? block : null;
+  return block && k(whatsappLink, block) ? block : null;
 }
 
 function prepareWhatsAppBlock(block) {
+  // Shared button enhancement can add animation attributes after startup.
+  O('[data-anim], [data-pop], p, small, ' + whatsappLink, block).forEach(item => { item.style.visibility = 'visible'; });
   const existing = amDirectBlockMotion.get(block);
   if (existing) return existing;
 
@@ -55,7 +58,6 @@ function prepareWhatsAppBlock(block) {
     reset() { finish(); amDirectBlockMotion.delete(block); },
   };
   amDirectBlockMotion.set(block, control);
-  O('[data-anim], [data-pop]', block).forEach(item => { item.style.visibility = 'visible'; });
   if (motion.matches || block.contains(document.activeElement)) finish();
   else {
     // Leave the layout box intact until its scroll observer has recorded the entry.
