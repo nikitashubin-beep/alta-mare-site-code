@@ -10,7 +10,7 @@
   let holdsToggleFocus = false;
 
   const applyVisibility = (hide, immediate = false) => {
-    const hidden = hide && !menu?.hasAttribute('data-ui-open') && !holdsToggleFocus;
+    const hidden = Boolean(hide) && !menu?.hasAttribute('data-ui-open') && !holdsToggleFocus;
     if (!immediate && header.classList.contains('is-hidden') === hidden && header.inert === hidden) return;
     header.classList.toggle('is-hidden', hidden);
     header.inert = hidden;
