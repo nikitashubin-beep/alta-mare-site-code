@@ -234,3 +234,11 @@ body .section_journal-hero {
     margin-block-start: 2rem !important;
   }
 }
+
+@media (width < 352px) {
+  html[data-wf-item-slug="refit-fabrication"] .section_service-intro > .am-home-services-title {
+    font-size: min(2.75rem, 12.5vw);
+    line-height: .841;
+    overflow-wrap: anywhere;
+  }
+}
