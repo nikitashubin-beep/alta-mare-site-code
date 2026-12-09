@@ -437,13 +437,12 @@ function prepareContactRows({ panel, sorted }, timeline, startTime) {
   sorted.forEach(({ elements }, rowIndex) => {
     const rowTime = startTime + rowIndex * q.step;
     elements.forEach(element => {
-      const label = element.matches('[data-roll]') && k('.roll-line', element);
-      // The late roll initializer may replace the contents of an unprepared link.
-      if (element.matches('a.am-contact-link') && !label) {
+      // The CMS link is stable even if the hover runtime replaces its label.
+      if (element.matches('a.am-contact-link')) {
         J(timeline, [element], rowTime);
         return;
       }
-      const text = se(label || element, {
+      const text = se(element, {
         words: false,
         shared: true,
         alignRows: true,
