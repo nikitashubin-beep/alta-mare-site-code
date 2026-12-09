@@ -535,7 +535,8 @@ body main > .section_project-hero ~ .section_projects {
   initial-value: 0;
 }
 
-[data-veil-digits] {
+[data-veil] [data-veil-counter] [data-veil-digits] {
+  transition: none;
   transform: translateY(calc(-1rem * var(--am-veil-step)));
 }
 
@@ -557,7 +558,7 @@ body main > .section_project-hero ~ .section_projects {
     --am-veil-step: 20;
   }
 
-  html.is-preload:not(.js-ready) [data-veil-digits] {
+  html.is-preload [data-veil-digits]:not([data-am-veil-controlled]) {
     animation: am-preloader-counter-fallback 3s cubic-bezier(.17, .84, .44, 1) both;
   }
 
