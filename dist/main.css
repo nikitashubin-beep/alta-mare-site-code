@@ -409,3 +409,9 @@ main > .section_service-items + .section_projects {
     inset-inline: calc(-1 * max(0px, (100cqi - 100%) / 2));
   }
 }
+@media (768px <= width < 1280px) {
+  main > .section_service-items [data-service-item] > h3,
+  main > .section_service-items [data-service-panel] {
+    width: calc(100% - 3rem);
+  }
+}
