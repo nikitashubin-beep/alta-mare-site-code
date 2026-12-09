@@ -290,7 +290,12 @@ function installInlinePanelReveal(panel, handled, groups) {
     while (next <= eligible && entries[next]?.prepared) {
       const { element, masks, text, originalActionStyle, formItem, directBlock } = entries[next++];
       if (directBlock) {
-        timeline.call(() => directReveal.play(), [], at);
+        // A direct block that enters late can join after the timeline has reached its cue.
+        if (at > timeline.time()) timeline.call(() => directReveal.play(), [], at);
+        else {
+          directReveal.play();
+          if (timeline.time() >= timeline.duration()) finish();
+        }
         continue;
       }
       timeline.call(() => {
