@@ -514,3 +514,15 @@ body main > .section_project-hero ~ .section_projects {
     margin-block-end: 2rem;
   }
 }
+/* Keep the cold counter moving if the main runtime is slow or unavailable. */
+@media (prefers-reduced-motion: no-preference) {
+  html.is-preload:not(.js-ready) [data-veil-digits] {
+    animation: am-preloader-counter-fallback 1.2s cubic-bezier(.17, .84, .44, 1) 1.8s both;
+    transition: none;
+  }
+}
+
+@keyframes am-preloader-counter-fallback {
+  from { transform: translateY(0); }
+  to { transform: translateY(-20rem); }
+}
