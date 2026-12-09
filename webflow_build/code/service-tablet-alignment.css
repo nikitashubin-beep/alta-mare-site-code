@@ -1,0 +1,6 @@
+@media (768px <= width < 1280px) {
+  main > .section_service-items [data-service-item] > h3,
+  main > .section_service-items [data-service-panel] {
+    width: calc(100% - 3rem);
+  }
+}
