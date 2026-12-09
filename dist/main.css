@@ -364,3 +364,32 @@ main > .section_service-items + .section_projects {
   margin-block-start: 0;
   padding-block-start: 0;
 }
+/* The Home filter already has full-width divider paint. */
+.section_projects .am-work-filter .am-work-filter-menu[data-dropdown-panel] {
+  --am-work-filter-gutter: 1.5rem;
+  --am-work-filter-leading: var(--am-work-filter-gutter);
+}
+
+@media (max-width: 767px) {
+  .section_projects .am-work-filter .am-work-filter-menu[data-dropdown-panel] {
+    --am-work-filter-gutter: 1rem;
+  }
+}
+
+@media (min-width: 768px) {
+  body:has(.section_service-hero) .section_projects .am-work-filter .am-work-filter-menu[data-dropdown-panel] {
+    /* The service intro's inset is max(0px, 50% - 320px) of the intro width.
+       Relative to the resulting filter width, the same inset is max(0px, 100% - 640px). */
+    --am-work-filter-leading: calc(var(--am-work-filter-gutter) + max(0px, 100% - 640px));
+  }
+}
+
+/* Keep the dropdown and text reveals clipped vertically. */
+.section_projects .am-work-filter .am-work-filter-menu,
+.section_projects .am-work-filter .am-work-filter-menu :is([role="listbox"], [role="option"]) {
+  overflow: visible clip;
+}
+
+.section_projects .am-work-filter .am-work-filter-menu [role="option"]::before {
+  inset-inline: calc(-1 * var(--am-work-filter-leading)) calc(-1 * var(--am-work-filter-gutter));
+}
