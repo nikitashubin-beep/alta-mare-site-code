@@ -597,7 +597,8 @@ body main > .section_project-hero ~ .section_projects {
   }
 }
 .section_home-faq [data-faq-item] .am-faq-question-figma > [data-faq-icon].am-faq-icon-figma {
-  top: 1.5625rem !important;
+  /* FAQ keeps its 20px line height while the row padding scales on wide screens. */
+  top: calc(.90625rem + 10.5px) !important;
   translate: 0 -50%;
 }
 
