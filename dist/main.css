@@ -644,3 +644,12 @@ html:not(.is-preload, .is-cover):has([data-adaptive-menu][data-ui-open]:not([hid
 [data-am-menu-toolbar-edge="bottom"] {
   inset-block-end: 0;
 }
+.section_home-numbers[data-numbers] [data-numbers-wordmark][data-marquee] {
+  position: relative;
+  inset-block-start: clamp(16px, 4vw - 15px, min(72px, 8svh));
+  margin-inline: auto;
+  font-size: min(20vw, 50svh);
+  line-height: .85;
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
+}
