@@ -619,29 +619,74 @@ body:has([data-adaptive-menu][data-ui-open]:not([hidden])) [data-header] [data-w
   content: none;
 }
 
-[data-am-menu-toolbar-edge] {
+@property --am-safari-popup-strength {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+.am-modal-layer[data-popup]:has(> [data-am-safari-popup-scrim]) {
+  background-color: transparent !important;
+}
+
+.am-modal-layer[data-modal][data-popup] > [data-am-safari-popup-scrim] {
+  --am-safari-popup-strength: .2;
+  position: absolute;
+  inset: 0;
+  background-color: transparent;
+  pointer-events: none;
+}
+
+[data-am-safari-popup-scrim]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: rgb(0 0 0 / 20%);
+  opacity: calc(5 * var(--am-safari-popup-strength));
+}
+
+:is([data-am-menu-toolbar-edge], [data-am-popup-toolbar-edge]) {
   display: none;
 }
 
 html:not(.is-preload, .is-cover):has([data-adaptive-menu][data-ui-open]:not([hidden]))
-[data-am-menu-toolbar-edge] {
+[data-am-menu-toolbar-edge],
+html:not(.is-preload, .is-cover) [data-popup].is-open [data-am-popup-toolbar-edge] {
   display: block;
   position: fixed;
   inset-inline: 0;
   block-size: 12px;
   z-index: 2147483647;
   pointer-events: none;
-  background-color: var(--_am-pilot---bg--orange, #f95f00);
   /* WebKit can sample the opaque color without painting a second strip. */
   -webkit-background-clip: text;
   background-clip: text;
 }
 
-[data-am-menu-toolbar-edge="top"] {
+[data-am-menu-toolbar-edge] {
+  background-color: var(--_am-pilot---bg--orange, #f95f00);
+}
+
+[data-am-popup-toolbar-edge] {
+  background-color: color-mix(in srgb, var(--am-safari-popup-edge-base, #fff4de),
+    #000 calc(100% * var(--am-safari-popup-strength)));
+  /* Vary only the invisible edge geometry to help Safari refresh its cached tint. */
+  scale: 1 calc(1 + var(--am-safari-popup-strength));
+}
+
+[data-am-popup-toolbar-edge="top"] {
+  transform-origin: top center;
+}
+
+[data-am-popup-toolbar-edge="bottom"] {
+  transform-origin: bottom center;
+}
+
+:is([data-am-menu-toolbar-edge="top"], [data-am-popup-toolbar-edge="top"]) {
   inset-block-start: 0;
 }
 
-[data-am-menu-toolbar-edge="bottom"] {
+:is([data-am-menu-toolbar-edge="bottom"], [data-am-popup-toolbar-edge="bottom"]) {
   inset-block-end: 0;
 }
 
