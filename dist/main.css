@@ -254,23 +254,31 @@ body .section_journal-hero {
   pointer-events: none;
 }
 
-@media (max-width: 767px) {
-  [data-popup="enquiry"][data-modal="form"] > .am-modal-card[data-popup-card] > [data-modal-close] {
-    position: sticky !important;
-    inset: auto !important;
-    inset-block-start: -24px !important;
-    order: -1;
-    align-self: flex-end;
-    flex: 0 0 40px;
-    /* Offset the 32px scrollport padding and the 40px button's flex space. */
-    margin-block: -24px -16px;
-    margin-inline: 0 8px;
-    z-index: 5;
-    background-color: var(--_am-pilot---bg--orange, #f95f00);
-  }
+[data-popup="enquiry"][data-modal="form"] > .am-modal-card[data-popup-card] {
+  --am-proposal-card-top-padding: 40px;
+}
 
-  [data-popup="enquiry"][data-modal="form"] > .am-modal-card[data-am-outcome-panel] > [data-modal-close] {
-    inset-block-start: 8px !important;
-    margin-block: 0 -40px;
+@media (max-width: 767px) {
+  [data-popup="enquiry"][data-modal="form"] > .am-modal-card[data-popup-card] {
+    --am-proposal-card-top-padding: 32px;
   }
+}
+
+[data-popup="enquiry"][data-modal="form"] > .am-modal-card[data-popup-card] > [data-modal-close] {
+  position: sticky !important;
+  inset: auto !important;
+  inset-block-start: calc(8px - var(--am-proposal-card-top-padding)) !important;
+  order: -1;
+  align-self: flex-end;
+  flex: 0 0 40px;
+  /* Match the original inset while offsetting scrollport padding and flex space. */
+  margin-block: calc(8px - var(--am-proposal-card-top-padding)) calc(var(--am-proposal-card-top-padding) - 48px);
+  margin-inline: 0 8px;
+  z-index: 5;
+  background-color: var(--_am-pilot---bg--orange, #f95f00);
+}
+
+[data-popup="enquiry"][data-modal="form"] > .am-modal-card[data-am-outcome-panel] > [data-modal-close] {
+  inset-block-start: 8px !important;
+  margin-block: 0 -40px;
 }
