@@ -592,7 +592,6 @@ async function Xt(criticalReady, advance) {
 
   function paint() {
     const value = progress.value;
-    setVeilCounter(digits, value);
     segments.forEach((segment, index) => {
       const scale = Math.min(1, Math.max(0, value * 1.5 - .5 * index / lastSegment));
       if (scale === lastScales[index]) return;
@@ -620,7 +619,16 @@ async function Xt(criticalReady, advance) {
     } else {
       await assets;
     }
-    await gsap.to(progress, { value: 1, duration: .1, ease: 'am-soft', onUpdate: paint }).then();
+    const finalAdvance = readColdCounterAdvance(k('[data-veil]')).value;
+    progress.value = finalAdvance;
+    setVeilCounter(digits, finalAdvance);
+    digits?.setAttribute('data-am-veil-controlled', '');
+    await gsap.to(progress, {
+      value: 1,
+      duration: .1,
+      ease: 'am-soft',
+      onUpdate: () => { setVeilCounter(digits, progress.value); paint(); },
+    }).then();
   } finally {
     j.classList.add('am-progress-done');
   }
