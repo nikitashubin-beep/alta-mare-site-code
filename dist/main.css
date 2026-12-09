@@ -47,6 +47,10 @@ form[data-am-enquiry] input.am-form-input[name="phone"]:focus:placeholder-shown[
   }
 }
 
+.section_service-items [data-service-tags] > .am-service-chip:hover:where(html.am-desktop-hover *) {
+  background-color: rgba(2, 8, 56, .16);
+}
+
 @media (width < 1280px) {
   .section_project-hero > a[data-back] {
     display: none !important;
