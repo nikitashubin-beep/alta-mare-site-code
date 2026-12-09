@@ -491,3 +491,28 @@ main > .section_service-items + .section_projects {
     min-inline-size: 0;
   }
 }
+/* The service accordion provides the space above Selected Works. */
+body main > .section_service-items + .section_projects,
+body main > .section_project-hero ~ .section_projects {
+  padding-block-end: 8rem;
+}
+
+@media (width < 768px) {
+  body main > .section_service-items + .section_projects,
+  body main > .section_project-hero ~ .section_projects {
+    padding-block-end: 4rem;
+  }
+
+  body main > .section_project-hero ~ .section_projects {
+    margin-block-start: 0;
+    padding-block-start: 4rem;
+  }
+
+  main > .section_service-items + .section_projects > .am-home-projects-intro {
+    margin-block-end: 3rem;
+  }
+
+  main > .section_project-hero ~ .section_projects > .am-home-projects-intro {
+    margin-block-end: 2rem;
+  }
+}
