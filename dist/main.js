@@ -124,7 +124,6 @@ if(t.kind==="fade-up"){e.to(t.el,{opacity:1,y:0,duration:n,ease:"am-soft",clearP
       form[data-am-enquiry="inline"] [data-am-inline-mask] { transform: none; animation: none }
     }
   `,document.head.append(e)}function ot(e,t){Re();const a=e.parentElement;if(a&&!a.matches(".anim-mask, [data-anim-mask]")){const r=document.createElement("span");r.className="anim-mask",e.before(r),r.append(e)}return t==="inline"&&(e.style.display="inline-block"),e.style.visibility="visible",e.dataset.amInlineMask="parked",{el:e,kind:"enquiry-mask"}}function st(e,t,a,r){e.style.setProperty("--am-inline-mask-duration",r+"s"),t.call(()=>{e.dataset.amInlineMask="play";const n=o=>{o.target!==e||o.animationName!=="am-inline-mask-open"||(e.removeAttribute("data-am-inline-mask"),e.style.removeProperty("--am-inline-mask-duration"),e.removeEventListener("animationend",n),e.removeEventListener("animationcancel",n))};e.addEventListener("animationend",n),e.addEventListener("animationcancel",n)},[],a)}function lt(e,t,a,r){Re(),e.style.setProperty("--am-form-line-duration",r+"s"),e.dataset.amFormLine="parked",t.call(()=>{e.dataset.amFormLine="play"},[],a)}const amDirectBlockMotion = new WeakMap();
-const amAfterSubmitGap = .06;
 const whatsappLink = 'a:is([href*="//wa.me/"], [href*="whatsapp.com/"])';
 
 function findWhatsAppBlock(scope, selector) {
@@ -232,7 +231,7 @@ function installInlinePanelReveal(panel, handled, groups) {
     action: element.matches(actionSelector),
     directBlock: element === direct,
     formItem: form.contains(element),
-    prepared: false,
+    prepared: element === direct,
   }));
   if (!entries.length) return;
   [intro, form, direct].filter(Boolean).forEach(group => groups.add(group));
@@ -319,7 +318,7 @@ function installInlinePanelReveal(panel, handled, groups) {
       } else {
         Z(timeline, text, at, formItem ? { duration, step } : undefined);
       }
-      at += originalActionStyle ? submitDuration + amAfterSubmitGap : (formItem ? step : q.step);
+      at += formItem ? step : q.step;
     }
     startAt = at;
     timeline.play();
@@ -331,7 +330,7 @@ function installInlinePanelReveal(panel, handled, groups) {
     const entry = entries.find(item => !item.prepared);
     if (!entry) return;
     let { element } = entry;
-    const { action, field, directBlock } = entry;
+    const { action, field } = entry;
     try {
       const upgraded = element.matches('input.am-form-submit') && element.closest('.am-ui-submit');
       if (upgraded) {
@@ -353,7 +352,7 @@ function installInlinePanelReveal(panel, handled, groups) {
           transform: element.style.transform,
           transitionProperty: element.style.transitionProperty,
         };
-      } else if (!directBlock) {
+      } else {
         entry.text = K(element);
         element.style.visibility = 'hidden';
       }
@@ -381,14 +380,14 @@ function installInlinePanelReveal(panel, handled, groups) {
   const positions = new Map(entries.map(({ element }, index) => [element, index]));
   watcher = new IntersectionObserver(records => {
     for (const record of records) {
-      if (!record.isIntersecting || record.intersectionRatio < .35) continue;
+      if (!record.isIntersecting || (record.target !== direct && record.intersectionRatio < .35)) continue;
       eligible = Math.max(eligible, positions.get(record.target));
       watcher.unobserve(record.target);
     }
     if (eligible < next) return;
     beginPreparation();
     playReadyEntries();
-  }, { threshold: .35 });
+  }, { threshold: [0, .35] });
   nearby = new IntersectionObserver(records => {
     if (records.some(record => record.isIntersecting)) beginPreparation();
   }, { rootMargin: '70% 0px' });
@@ -416,7 +415,7 @@ let i=inlineForm,s=o.map(f=>f.closest(i)),c=o.map((f,L)=>s[L]&&f.dataset.anim===
 if (contactPanel && contactReveal && !x) {
   const submitIndex = o.indexOf(contactSubmit);
   const submitRow = submitIndex >= 0 ? w.indexOf(T[submitIndex]) : w.length - 1;
-  const contactDirectStart = Math.max(0, P)*q.step + Math.max(0, submitRow-P)*.06 + .67 + amAfterSubmitGap;
+  const contactDirectStart = Math.max(0, P)*q.step + (Math.max(0, submitRow-P) + 1)*.06;
   t.call(() => contactReveal.play(), [], a + contactDirectStart);
 }
 return E.forEach((f,L)=>{if(!f)return;let h=w.indexOf(T[L]),y=s[L],S=(y&&x?P:h)*q.step;const b=y?.closest(".am-home-form-panel"),m=y&&(x||(b?{duration:.58,step:.055}:{duration:.67,step:.06})),M=y&&!x?P*q.step+Math.max(0,h-P)*m.step:S,D=a+M+A.indexOf(g[L])*q.step;if(f.kind==="enquiry-mask"){st(f.el,t,D,m?.duration??q.reveal);return}if(f.kind!=="enquiry-line"){Z(t,f,D,m||void 0);return}x||lt(f.el,t,D,m.duration)}),E.filter(Boolean)}let _e;function dt(e,t){if(!("IntersectionObserver"in window)||matchMedia("(prefers-reduced-motion: reduce)").matches||e.closest("[data-header], [data-intro], [data-popup]"))return()=>{};if(!_e){let v=function(w,C=0){if(d=0,!document.hidden){if(performance.now()-u<s||k("[data-veil].is-on")){E();return}for(;C<w.length;){const{element:g,run:A}=w[C++];if(!(!i.has(g)||!o.get(g)?.has(A))){A();break}}C<w.length&&(d=requestAnimationFrame(()=>v(w,C)))}},E=function(w=s){c||!i.size||(c=window.setTimeout(x,w))},x=function(){if(c=0,d){E();return}const w=s-(performance.now()-u);if(w>0){E(w);return}if(document.hidden)return;if(k("[data-veil].is-on")){E(s);return}const C=[];for(const g of i){const{top:A,bottom:p,left:P,right:f,width:L,height:h}=g.getBoundingClientRect();if(!(Math.min(innerHeight,p)-Math.max(0,A)<Math.min(16,h*.5)||Math.min(innerWidth,f)-Math.max(0,P)<Math.min(8,L*.5)||!L||!h))for(const y of o.get(g))C.push({element:g,run:y})}l.matches&&C.length>1?v(C):C.forEach(({run:g})=>g())};var a=v,r=E,n=x;const o=new Map,i=new Set,s=120;let c=0,u=-1/0,d=0;const l=matchMedia("(pointer:coarse)"),T=new IntersectionObserver(w=>{for(const C of w)o.has(C.target)&&(C.isIntersecting&&C.intersectionRatio>0?i.add(C.target):i.delete(C.target));E()},{threshold:[0,.01]});window.addEventListener("scroll",()=>{u=performance.now(),E()},{passive:!0}),document.addEventListener("visibilitychange",()=>{document.hidden||E()}),_e=(w,C)=>{let g=o.get(w);return g||(o.set(w,g=new Set),T.observe(w)),g.add(C),()=>{!g.delete(C)||g.size||(o.delete(w),i.delete(w),T.unobserve(w))}}}return _e(e,t)}function ye(e,t,a){let r,n=!1;const o=()=>{n||(n=!0,i(),a())},i=dt(e,()=>{o(),r?.kill()});return r=window.ScrollTrigger.create({trigger:e,start:t,once:!0,onEnter:o,onKill:i}),r}
