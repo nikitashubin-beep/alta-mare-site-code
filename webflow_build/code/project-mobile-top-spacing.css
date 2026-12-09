@@ -1,0 +1,6 @@
+@media (width < 768px) {
+  main > .section_project-hero {
+    min-block-size: 0;
+    padding-block-start: 12rem;
+  }
+}
