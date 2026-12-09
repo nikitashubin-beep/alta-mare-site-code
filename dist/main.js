@@ -692,8 +692,9 @@ function popupBackdropFrame(layer, progress) {
 }
 
 function prepareSafariPopupBackdrop(backdrop) {
-  const canvas = getComputedStyle(document.documentElement).backgroundColor;
   const footer = k('#am-footer-toolbar-edge');
+  const neutral = footer?.style.getPropertyValue('--am-footer-neutral');
+  const canvas = neutral || getComputedStyle(document.documentElement).backgroundColor;
   const footerStyle = footer && getComputedStyle(footer);
   if (!backdrop.hasAttribute('data-am-safari-popup-scrim')) {
     backdrop.setAttribute('data-am-safari-popup-scrim', '');
@@ -993,7 +994,7 @@ d==="preload"?entryReady(T).then(()=>{oe(ce.visited,"1"),_("anchor",C),A(),gt(l,
     if (!footer) return;
     const getStripe = () => footer.querySelector(':scope > .am-figma-stripe[data-am-illustration]');
     if (getStripe()) {
-      mount(footer);
+      mount(footer, getStripe());
       return;
     }
 
@@ -1001,45 +1002,15 @@ d==="preload"?entryReady(T).then(()=>{oe(ce.visited,"1"),_("anchor",C),A(),gt(l,
     const observer = new MutationObserver(() => {
       if (!getStripe()) return;
       observer.disconnect();
-      mount(footer);
+      mount(footer, getStripe());
     });
     observer.observe(footer, { childList: true });
   };
 
-  const mount = (footer) => {
+  const mount = (footer, stripe) => {
     const style = document.createElement('style');
     style.id = 'am-ios-footer-edge';
-    style.textContent = `
-      @media (max-width: 767px) {
-        body .am-footer {
-          --am-footer-edge-height: 12px;
-          min-height: calc(54rem + env(safe-area-inset-bottom, 0px) + var(--am-footer-edge-height));
-          padding-bottom: calc(2rem + env(safe-area-inset-bottom, 0px) + var(--am-footer-edge-height));
-        }
-        footer.am-footer > .am-figma-stripe[data-am-illustration] {
-          bottom: var(--am-footer-edge-height);
-          height: calc(2rem + env(safe-area-inset-bottom, 0px));
-        }
-      }
-      #am-footer-toolbar-edge {
-        display: none;
-      }
-      html:not(.is-preload, .is-cover):not(:has([data-adaptive-menu][data-ui-open], [data-modal][data-ui-open], [data-popup].is-open))
-      #am-footer-toolbar-edge:not([hidden]) {
-        display: block;
-        position: fixed;
-        z-index: 1;
-        right: 0;
-        bottom: 0;
-        left: 0;
-        height: 12px;
-        background-color: var(--am-footer-tint, #fff4de);
-        /* WebKit can sample this color without a fixed strip covering the footer. */
-        -webkit-background-clip: text;
-        background-clip: text;
-        pointer-events: none;
-      }
-    `;
+    style.textContent = "body .am-footer {\n  --am-footer-edge-height: env(safe-area-inset-bottom, 0px);\n  padding-bottom: calc(2rem + var(--am-footer-edge-height));\n}\n\n@media (max-width: 767px) {\n  body .am-footer {\n    --am-footer-edge-height: calc(12px + env(safe-area-inset-bottom, 0px));\n    min-height: calc(54rem + var(--am-footer-edge-height));\n  }\n}\n\nfooter.am-footer > .am-figma-stripe[data-am-illustration] {\n  bottom: 0;\n  height: calc(2rem + var(--am-footer-edge-height));\n}\n\n#am-footer-toolbar-edge {\n  display: none;\n}\n\nhtml:not(.is-preload, .is-cover):not(:has([data-adaptive-menu][data-ui-open], [data-modal][data-ui-open], [data-popup].is-open))\n#am-footer-toolbar-edge:not([hidden]) {\n  display: block;\n  position: fixed;\n  z-index: 2147483647;\n  inset-inline: 0;\n  bottom: 0;\n  height: 12px;\n  background-color: var(--am-footer-tint, #fff4de);\n  /* The fixed edge can give Safari a color while the stripe paints all pixels. */\n  -webkit-background-clip: text;\n  background-clip: text;\n  pointer-events: none;\n}\n\nhtml[data-am-iphone-footer-end] #am-footer-toolbar-edge {\n  height: 14px;\n}\n\nhtml[data-am-iphone-footer-end]:not(.is-preload, .is-cover):not(:has([data-adaptive-menu][data-ui-open], [data-modal][data-ui-open], [data-popup].is-open)),\nhtml[data-am-iphone-footer-end]:not(.is-preload, .is-cover):not(:has([data-adaptive-menu][data-ui-open], [data-modal][data-ui-open], [data-popup].is-open)) body {\n  background-color: #020838 !important;\n}\n";
     document.body.append(style);
 
     const edge = document.createElement('div');
@@ -1050,31 +1021,41 @@ d==="preload"?entryReady(T).then(()=>{oe(ce.visited,"1"),_("anchor",C),A(),gt(l,
 
     const canvas = getComputedStyle(document.documentElement).backgroundColor;
     const [red, green, blue] = canvas.match(/^rgb\(\s*(\d+),\s*(\d+),\s*(\d+)\s*\)$/)?.slice(1).map(Number) ?? [255, 244, 222];
+    edge.style.setProperty('--am-footer-neutral', 'rgb(' + [red, green, blue].join(', ') + ')');
     const tintDistance = 128;
     let lastColor;
     // Measure the whole footer so fast jumps and content relayouts are also observed.
     // Each callback already includes the geometry, so scroll does not force layout.
     const threshold = Array.from({ length: 257 }, (_, index) => index / 256);
     const observer = new IntersectionObserver(entries => {
-      const entry = entries[entries.length - 1];
-      if (edge.hidden && !entry.isIntersecting) return;
-      const viewportBottom = entry.rootBounds?.bottom ?? window.innerHeight;
-      const progress = Math.max(0, Math.min(1, (viewportBottom - entry.boundingClientRect.top) / tintDistance));
-      const channel = (from, to) => Math.round(from + (to - from) * progress);
-      const color = `rgb(${channel(red, 2)}, ${channel(green, 8)}, ${channel(blue, 56)})`;
-      if (color !== lastColor) {
-        edge.style.setProperty('--am-footer-tint', color);
-        lastColor = color;
+      for (const entry of entries) {
+        const viewportBottom = entry.rootBounds?.bottom ?? window.innerHeight;
+        if (entry.target === stripe) {
+          // A whole footer can keep the same intersection ratio before reaching its end.
+          const atEnd = entry.isIntersecting && entry.boundingClientRect.bottom <= viewportBottom + 1;
+          document.documentElement.toggleAttribute('data-am-iphone-footer-end', atEnd);
+          continue;
+        }
+        if (edge.hidden && !entry.isIntersecting) continue;
+        const progress = Math.max(0, Math.min(1, (viewportBottom - entry.boundingClientRect.top) / tintDistance));
+        const channel = (from, to) => Math.round(from + (to - from) * progress);
+        const color = `rgb(${channel(red, 2)}, ${channel(green, 8)}, ${channel(blue, 56)})`;
+        if (color !== lastColor) {
+          edge.style.setProperty('--am-footer-tint', color);
+          lastColor = color;
+        }
+        if (edge.hidden) edge.hidden = false;
       }
-      // Keep the neutral sample after reverse scroll so WebKit can clear cached navy.
-      if (edge.hidden) edge.hidden = false;
     }, { threshold });
     observer.observe(footer);
+    observer.observe(stripe);
 
     window.addEventListener('pageshow', event => {
       if (!event.persisted) return;
       observer.unobserve(footer);
+      observer.unobserve(stripe);
       observer.observe(footer);
+      observer.observe(stripe);
     });
   };
 
