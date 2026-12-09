@@ -1,7 +1,5 @@
-@media (768px <= width < 1280px) {
-  nav.am-breadcrumbs + footer.am-footer,
-  nav.am-breadcrumbs + div > footer.am-footer {
-    /* Overlap the two navy paints without moving the breadcrumbs or footer. */
-    box-shadow: 0 -1px 0 var(--_am-pilot---bg--navy, #020838);
-  }
+/* Overlap adjacent navy paints without moving the breadcrumbs or footer. */
+nav.am-breadcrumbs + footer.am-footer,
+nav.am-breadcrumbs + div > footer.am-footer {
+  box-shadow: 0 -2px 0 var(--_am-pilot---bg--navy, #020838);
 }
