@@ -731,124 +731,52 @@ if(closeGlyph){
   else u.to(closeGlyph,{opacity:0,duration:.16,ease:"power1.out"},d);
 }
 s.card.style.clipPath||t.set(s.card,{clipPath:ae(0)}),u.to(s.card,{y:s.from,scale:N.scaleTo,clipPath:ae(N.clipTo),duration:N.close,ease:N.closeEase},d),u.to(s.overlay||s.root,s.overlay?{opacity:0,duration:N.close*.8,ease:"none"}:{backgroundColor:s.bgFrom,duration:N.close*.8,ease:"none"},d+N.close*.2)}return document.addEventListener("click",i=>{let s=i.target.closest('[data-popup-open]:not([data-popup-open=""])');if(s){i.preventDefault(),n(s.getAttribute("data-popup-open"),s);return}a&&(i.target.closest("[data-popup-close]")||i.target===a.root)&&(i.preventDefault(),o())}),document.addEventListener("wheel",i=>{!a||i.ctrlKey||a.card.contains(i.target)||(a.card.scrollTop+=i.deltaY*(i.deltaMode===1?16:i.deltaMode===2?a.card.clientHeight:1))},{passive:!0}),document.addEventListener("keydown",i=>{if(!a)return;if(i.key==="Escape"){o();return}if(i.key!=="Tab")return;let s=O(na,a.card).filter(d=>d.offsetParent!==null);if(!s.length)return;let c=s[0],u=s[s.length-1];i.shiftKey&&(document.activeElement===c||document.activeElement===a.card)?(i.preventDefault(),u.focus()):!i.shiftKey&&document.activeElement===u&&(i.preventDefault(),c.focus())}),{open:n,close:o}}function prepareNumbersWordmark(wordmark, mask, section, gsap, scrollTrigger, ease, clamp) {
+  wordmark.textContent = wordmark.textContent.replace(/\.\s*yacht services\s*$/i, '').trim();
   wordmark.style.visibility = 'visible';
-  const originalCopy = wordmark.textContent;
-  const visibleCopy = originalCopy.replace(/\.\s*yacht services\s*$/i, '');
-  const visibleLetterCount = Array.from(visibleCopy).filter(char => char.trim()).length;
   const media = gsap.matchMedia();
 
-  media.add('(prefers-reduced-motion: reduce)', () => {
-    wordmark.textContent = visibleCopy;
-    return () => { wordmark.textContent = originalCopy; };
-  });
-
   media.add('(prefers-reduced-motion: no-preference)', () => {
-    const split = window.SplitText.create(wordmark, { type: 'chars', charsClass: 'am-char' });
-    const allLetters = split.chars.filter(char => char.textContent.trim());
-    const letters = allLetters.slice(0, visibleLetterCount);
-    const suffix = allLetters.slice(visibleLetterCount);
-    const glyphContext = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
-    const hasTouchLayer = matchMedia('(pointer:coarse) and (hover:none)').matches;
-    if (hasTouchLayer) {
+    const opacity = Number(getComputedStyle(wordmark).opacity);
+    const touch = matchMedia('(pointer:coarse) and (hover:none)').matches;
+    if (touch) {
       amTouchScrollStyles();
       mask.setAttribute('data-am-scroll-layer', '');
     }
 
-    gsap.set(split.chars, { display: 'inline-block', yPercent: 100 });
-    // Preserve the reference track width for its opening rate. Only the name is painted.
-    if (suffix.length) gsap.set(suffix, { visibility: 'hidden' });
-    gsap.set(wordmark, { x: 0, ...(hasTouchLayer && { force3D: true }) });
+    gsap.set(wordmark, { x: 0, y: 0, opacity: 0, ...(touch && { force3D: true }) });
     const setX = gsap.quickSetter(wordmark, 'x', 'px');
-    const setY = letters.map(char => gsap.quickSetter(char, 'yPercent'));
-    const opening = .45;
+    const setY = gsap.quickSetter(wordmark, 'y', 'px');
+    const setOpacity = gsap.quickSetter(wordmark, 'opacity');
     let geometry;
     let lastProgress;
-    let measuredGlyph;
-
-    const inkRightOf = (letter, fallback) => {
-      if (!glyphContext) return fallback;
-      const { fontStyle, fontWeight, fontSize, fontFamily } = getComputedStyle(letter);
-      const font = fontStyle + ' ' + fontWeight + ' ' + fontSize + ' ' + fontFamily;
-      const glyph = letter.textContent;
-      const key = font + ' ' + glyph;
-      if (measuredGlyph?.key === key) return measuredGlyph.right;
-
-      glyphContext.font = font;
-      const metrics = glyphContext.measureText(glyph);
-      let right = metrics.actualBoundingBoxRight || fallback;
-      if (Math.abs(right - metrics.width) < .02) {
-        // Some engines report the advance instead of the ink. Read only the glyph's trailing strip.
-        const size = parseFloat(fontSize);
-        const left = Math.floor(metrics.width - size * .14);
-        const width = Math.ceil(size * .2);
-        const height = Math.ceil(size);
-        const canvas = glyphContext.canvas;
-        canvas.width = width;
-        canvas.height = height;
-        glyphContext.font = font;
-        glyphContext.fillText(glyph, -left, size * .82);
-        const rgba = glyphContext.getImageData(0, 0, width, height).data;
-        findInk: for (let x = width - 1; x >= 0; x--) {
-          for (let y = 0; y < height; y++) {
-            if (rgba[(y * width + x) * 4 + 3] < 32) continue;
-            right = left + x + 1;
-            break findInk;
-          }
-        }
-      }
-      measuredGlyph = { key, right };
-      return right;
-    };
+    let y = 0;
 
     const render = progress => {
       if (!geometry || progress === lastProgress) return;
       lastProgress = progress;
-      const { centers, originX, entryRate, travel, viewportWidth, sweepWidth, maskOffsetY, passHeight, revealHeight, followThrough } = geometry;
-      const phase = clamp((progress - opening) / (1 - opening));
-      const settle = phase * phase * (3 - 2 * phase);
-      const referenceX = entryRate * progress;
-      const distance = referenceX + (travel - referenceX) * settle;
-      const maskEntry = clamp((progress * passHeight - maskOffsetY) / revealHeight);
-      const sweep = maskEntry * viewportWidth - originX + distance + followThrough * settle;
-      setX(-distance);
-      centers.forEach((center, index) => {
-        setY[index](100 * (1 - ease(clamp((sweep - center) / sweepWidth))));
-      });
+      const { travel, lift, visibleAfter } = geometry;
+      const phase = clamp((progress - visibleAfter) / (1 - visibleAfter));
+      const reveal = ease(clamp(phase * 2.5));
+      y = lift * (1 - reveal);
+      setX(travel * (1 - 2 * phase));
+      setY(y);
+      setOpacity(opacity * reveal);
     };
 
     const measure = trigger => {
-      const viewportWidth = window.innerWidth;
-      const viewportHeight = window.innerHeight;
-      const wordmarkLeft = wordmark.getBoundingClientRect().left;
+      const viewport = window.innerHeight;
       const sectionBounds = section.getBoundingClientRect();
       const maskBounds = mask.getBoundingClientRect();
-      const passHeight = Math.min(sectionBounds.height, viewportHeight);
-      const boxes = letters.map(char => char.getBoundingClientRect());
-      const lastBox = boxes.at(-1);
-      const lastLetter = letters.at(-1);
-      if (!lastBox || !viewportWidth || !viewportHeight || !passHeight) return;
-      const centers = boxes.map(box => box.left - wordmarkLeft + box.width / 2);
-      const originX = wordmarkLeft - Number(gsap.getProperty(wordmark, 'x'));
-      const inkRight = inkRightOf(lastLetter, lastBox.width);
-      const travel = Math.max(0, originX + lastBox.left - wordmarkLeft + inkRight - maskBounds.right);
-      const referenceRate = Math.max(0, wordmark.scrollWidth - viewportWidth) * re.travel * passHeight
-        / (viewportHeight + sectionBounds.height);
-      const sweepWidth = viewportWidth * (1 - re.fullAt);
-      const maskOffsetY = maskBounds.top - sectionBounds.top;
-      const revealHeight = viewportHeight * (1 - parseFloat(re.enterEnd) / 100);
-      const endSweep = clamp((passHeight - maskOffsetY) / revealHeight) * viewportWidth - originX + travel;
-      geometry = {
-        centers,
-        originX,
-        entryRate: Math.min(referenceRate, travel),
-        travel,
-        viewportWidth,
-        sweepWidth,
-        maskOffsetY,
-        passHeight,
-        revealHeight,
-        followThrough: Math.max(0, centers.at(-1) + sweepWidth - endSweep),
-      };
+      const wordBounds = wordmark.getBoundingClientRect();
+      const passHeight = Math.min(sectionBounds.height, viewport);
+      if (!passHeight || !wordBounds.width) return;
+      const viewportWidth = document.documentElement.clientWidth;
+      const width = Math.min(viewportWidth, maskBounds.right) - Math.max(0, maskBounds.left);
+      const lift = Math.min(8, wordBounds.height * .08);
+      const travel = Math.max(0, Math.min(width * .03, (width - wordBounds.width) / 2 - 12));
+      // Start revealing only after the whole line can enter from the lower viewport edge.
+      const visibleAfter = Math.min(.95, (wordBounds.bottom - y - sectionBounds.top + lift + 3) / passHeight);
+      geometry = { travel, lift, visibleAfter };
       lastProgress = undefined;
       render(trigger.progress);
     };
@@ -863,15 +791,11 @@ s.card.style.clipPath||t.set(s.card,{clipPath:ae(0)}),u.to(s.card,{y:s.from,scal
     });
     if (!geometry) measure(trigger);
 
-    const refreshFonts = () => {
-      measuredGlyph = undefined;
-      trigger.refresh();
-    };
+    const refreshFonts = () => trigger.refresh();
     document.fonts?.addEventListener('loadingdone', refreshFonts);
     return () => {
       document.fonts?.removeEventListener('loadingdone', refreshFonts);
-      if (hasTouchLayer) mask.removeAttribute('data-am-scroll-layer');
-      split.revert();
+      if (touch) mask.removeAttribute('data-am-scroll-layer');
     };
   });
 }
