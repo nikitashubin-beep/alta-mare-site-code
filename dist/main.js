@@ -700,10 +700,22 @@ if (directReveal) {
 }
 t?d(t,{opacity:0},{opacity:1},.32,0,"linear"):d(a,{backgroundColor:r},{backgroundColor:n},.32,0,"linear"),d(e,{transform:"translateY("+l+"px) scale(.85)"},{transform:"translateY(0px) scale(1)"},.72),d(e,{clipPath:ae(1)},{clipPath:ae(0)},.85),s.forEach(g=>{const{el:A,kind:p,targets:P,row:f}=g,L=.1+f*.04,h="translateY("+Y.lineShift+"%)";p==="line"?(A.style.transformOrigin="0 50%",d(A,{transform:"scaleX(0)"},{transform:"scaleX(1)"},.62,L)):p==="consent"?d(A,{transform:"translateY(8px)",opacity:0},{transform:"translateY(0px)",opacity:1},.7,L):p==="mask"?d(A,{transform:h},{transform:"translateY(0%)"},.7,L):P.forEach((y,S)=>d(y,{transform:h},{transform:"translateY(0%)"},.7,L+S*.04))});let w=!0;const C=()=>{if(!w)return;w=!1;const g=c.map(({node:A,to:p})=>{const P=getComputedStyle(A);return Object.fromEntries(Object.keys(p).map(f=>[f,P[f]]))});c.forEach(({node:A,animation:p},P)=>{p.cancel(),Object.assign(A.style,g[P])})};return Promise.all(c.map(({animation:g})=>g.finished)).then(()=>{w&&(w=!1,c.forEach(({animation:g})=>g.cancel()),s.forEach(g=>g.split?.revert()))}).catch(()=>{}),{items:s,from:l,tl:{kill:C},directReveal}}function ia(e){let t=aa(),a=null,r=null;function n(i,s){let c=k('[data-popup="'+i+'"]');if(!c||a&&a.root===c)return;a&&o(!0),r&&(r.tl.kill(),r.done());let u=k("[data-popup-card]",c),d=getPopupBackdrop(c),l=d?null:c._amBg||(c._amBg=getComputedStyle(c).backgroundColor),v=l&&l.replace(/rgba?\(([^)]+)\)/,(b,m)=>"rgba("+m.split(",").slice(0,3).join(",")+",0)");if(c.hidden=!1,c.classList.add("is-open"),c.setAttribute("aria-hidden","false"),e.stop(),ee(u),ke(u),c.matches('[data-modal="form"]')&&typeof u.animate=="function"){const b=ra(u,d,c,v,l);a={root:c,card:u,overlay:d,bgFrom:v,trigger:s,...b};const m=k("[data-popup-focus]",u)||u;m===u&&u.setAttribute("tabindex","-1"),m.focus({preventScroll:!0});return}t.set(u,{clearProps:"transform"});let E=u.getBoundingClientRect().top,x=O("[data-pop]",u),T=c.matches('[data-modal="form"]'),w=T&&window.matchMedia("(prefers-reduced-motion: reduce)").matches,C=T?x.map(b=>b.dataset.pop==="mask"?getComputedStyle(b).display:void 0):[],g=T?.04:N.step,A=T?.1:N.contentAt,p=T?x.map(b=>b.closest('form[data-am-enquiry="popup"]')):[],P=x.map((b,m)=>{let M=p[m]&&b.closest("[data-am-field-row]");return Math.round(((M||b).getBoundingClientRect().top-E)/8)}),f=[...new Set(P)].sort((b,m)=>b-m),L=x.map((b,m)=>{let M=T&&b.matches('.am-form-consent[data-pop="lines"]')?"consent":b.getAttribute("data-pop"),D;return M==="line"?(t.set(b,{scaleX:0,transformOrigin:"0 50%"}),D={el:b,kind:M}):M==="consent"?(t.set(b,{opacity:0,y:w?0:8}),D={el:b,kind:M}):D=K(b,M,!1,C[m]),D.row=f.indexOf(P[m]),D}),h=window.innerHeight-E,y=t.timeline();d?y.fromTo(d,{opacity:0},{opacity:1,duration:N.overlay,ease:"none"},0):y.fromTo(c,{backgroundColor:v},{backgroundColor:l,duration:T?w?0:.32:N.overlay,ease:"none"},0),y.fromTo(u,{y:h,scale:N.scaleFrom},{y:0,scale:1,duration:T?w?0:.72:N.card,ease:"am-soft"},0),y.fromTo(u,{clipPath:ae(1)},{clipPath:ae(0),duration:T?w?0:.85:N.clipDur,ease:"am-soft"},0),L.forEach((b,m)=>{let M=p[m],D=T?b.kind==="line"?.62:.7:b.kind==="line"?N.lineDur:q.reveal,I=w?0:D,F=w?0:A+b.row*g;b.kind==="line"?y.to(b.el,{scaleX:1,duration:I,ease:"am-soft"},F):b.kind==="mask"?y.to(b.el,{yPercent:0,duration:I,ease:"am-soft"},F):b.kind==="consent"?y.to(b.el,{y:0,opacity:1,duration:w?0:I,ease:"am-soft",clearProps:"transform,opacity"},F):y.to(b.targets,{yPercent:0,duration:I,ease:"am-soft",stagger:w?0:g},F)}),y.eventCallback("onComplete",()=>{L.forEach(b=>b.split&&b.split.revert()),t.set(u,{clearProps:"transform,clipPath"})}),a={root:c,card:u,overlay:d,bgFrom:v,tl:y,items:L,from:h,trigger:s};let S=k("[data-popup-focus]",u)||u;S===u&&u.setAttribute("tabindex","-1"),S.focus({preventScroll:!0})}function o(i){if(!a)return;let s=a;a=null,s.tl.kill();s.directReveal?.pause();let c=()=>{s.items.forEach(l=>{l.split&&l.split.revert(),t.set(l.el,{clearProps:l.kind==="consent"?"transform,opacity":"transform"})}),t.set(s.card,{clearProps:"transform,opacity,clipPath"}),t.set(s.overlay||s.root,{clearProps:s.overlay?"opacity":"backgroundColor"}),s.root.classList.remove("is-open"),s.root.hidden=!0,s.root.setAttribute("aria-hidden","true"),s.directReveal?.reset(),e.start(),s.trigger&&s.trigger.focus&&s.trigger.focus({preventScroll:!0})};if(i||s.root.matches('[data-modal="form"]')&&matchMedia("(prefers-reduced-motion: reduce)").matches){c();return}let u=t.timeline({onComplete:()=>{r=null,c()}});r={tl:u,done:()=>{r=null,c()}},s.items.forEach(l=>{let v=l.row*N.closeStep,E={duration:N.closeItems,ease:N.closeItemsEase};if(l.kind==="line"){u.to(l.el,{scaleX:0,...E},v);return}if(l.kind==="mask"){u.to(l.el,{yPercent:Y.lineShift,...E},v);return}if(l.kind==="consent"){u.to(l.el,{opacity:0,...E},v);return}(!l.split||!l.split.isSplit)&&(l.split=window.SplitText.create(l.el,{type:"lines",mask:"lines",linesClass:"am-line"}),l.targets=l.split.lines),u.to(l.targets,{yPercent:Y.lineShift,stagger:N.closeStep,...E},v)});let d=s.items.length?N.closeCardAt:0;s.card.style.clipPath||t.set(s.card,{clipPath:ae(0)}),u.to(s.card,{y:s.from,scale:N.scaleTo,clipPath:ae(N.clipTo),duration:N.close,ease:N.closeEase},d),u.to(s.overlay||s.root,s.overlay?{opacity:0,duration:N.close*.8,ease:"none"}:{backgroundColor:s.bgFrom,duration:N.close*.8,ease:"none"},d+N.close*.2)}return document.addEventListener("click",i=>{let s=i.target.closest('[data-popup-open]:not([data-popup-open=""])');if(s){i.preventDefault(),n(s.getAttribute("data-popup-open"),s);return}a&&(i.target.closest("[data-popup-close]")||i.target===a.root)&&(i.preventDefault(),o())}),document.addEventListener("wheel",i=>{!a||i.ctrlKey||a.card.contains(i.target)||(a.card.scrollTop+=i.deltaY*(i.deltaMode===1?16:i.deltaMode===2?a.card.clientHeight:1))},{passive:!0}),document.addEventListener("keydown",i=>{if(!a)return;if(i.key==="Escape"){o();return}if(i.key!=="Tab")return;let s=O(na,a.card).filter(d=>d.offsetParent!==null);if(!s.length)return;let c=s[0],u=s[s.length-1];i.shiftKey&&(document.activeElement===c||document.activeElement===a.card)?(i.preventDefault(),u.focus()):!i.shiftKey&&document.activeElement===u&&(i.preventDefault(),c.focus())}),{open:n,close:o}}function prepareNumbersWordmark(wordmark, mask, section, gsap, scrollTrigger, ease, clamp) {
   wordmark.style.visibility = 'visible';
+  const originalCopy = wordmark.textContent;
+  const visibleCopy = originalCopy.replace(/\.\s*yacht services\s*$/i, '');
+  const visibleLetterCount = Array.from(visibleCopy).filter(char => char.trim()).length;
   const media = gsap.matchMedia();
+
+  media.add('(prefers-reduced-motion: reduce)', () => {
+    wordmark.textContent = visibleCopy;
+    return () => { wordmark.textContent = originalCopy; };
+  });
+
   media.add('(prefers-reduced-motion: no-preference)', () => {
     const split = window.SplitText.create(wordmark, { type: 'chars', charsClass: 'am-char' });
-    const letters = split.chars.filter(char => char.textContent.trim());
+    const allLetters = split.chars.filter(char => char.textContent.trim());
+    const letters = allLetters.slice(0, visibleLetterCount);
+    const suffix = allLetters.slice(visibleLetterCount);
+    const glyphContext = document.createElement('canvas').getContext('2d');
     const hasTouchLayer = matchMedia('(pointer:coarse) and (hover:none)').matches;
     if (hasTouchLayer) {
       amTouchScrollStyles();
@@ -711,20 +723,26 @@ t?d(t,{opacity:0},{opacity:1},.32,0,"linear"):d(a,{backgroundColor:r},{backgroun
     }
 
     gsap.set(split.chars, { display: 'inline-block', yPercent: 100 });
+    // Preserve the reference track width for its opening rate. Only the name is painted.
+    if (suffix.length) gsap.set(suffix, { visibility: 'hidden' });
     gsap.set(wordmark, { x: 0, ...(hasTouchLayer && { force3D: true }) });
     const setX = gsap.quickSetter(wordmark, 'x', 'px');
     const setY = letters.map(char => gsap.quickSetter(char, 'yPercent'));
+    const opening = .45;
     let geometry;
     let lastProgress;
 
     const render = progress => {
       if (!geometry || progress === lastProgress) return;
       lastProgress = progress;
-      const { centers, originX, travel, viewportWidth, sweepWidth, maskOffsetY, passHeight, revealHeight } = geometry;
-      const x = -travel * progress;
+      const { centers, originX, entryRate, travel, viewportWidth, sweepWidth, maskOffsetY, passHeight, revealHeight, followThrough } = geometry;
+      const phase = clamp((progress - opening) / (1 - opening));
+      const settle = phase * phase * (3 - 2 * phase);
+      const referenceX = entryRate * progress;
+      const distance = referenceX + (travel - referenceX) * settle;
       const maskEntry = clamp((progress * passHeight - maskOffsetY) / revealHeight);
-      const sweep = maskEntry * viewportWidth - originX - x;
-      setX(x);
+      const sweep = maskEntry * viewportWidth - originX + distance + followThrough * settle;
+      setX(-distance);
       centers.forEach((center, index) => {
         setY[index](100 * (1 - ease(clamp((sweep - center) / sweepWidth))));
       });
@@ -735,23 +753,38 @@ t?d(t,{opacity:0},{opacity:1},.32,0,"linear"):d(a,{backgroundColor:r},{backgroun
       const viewportHeight = window.innerHeight;
       const wordmarkLeft = wordmark.getBoundingClientRect().left;
       const sectionBounds = section.getBoundingClientRect();
+      const maskBounds = mask.getBoundingClientRect();
       const passHeight = Math.min(sectionBounds.height, viewportHeight);
-      const centers = letters.map(char => {
-        const bounds = char.getBoundingClientRect();
-        return bounds.left - wordmarkLeft + bounds.width / 2;
-      });
-      if (!centers.length || !viewportWidth || !viewportHeight || !passHeight) return;
+      const boxes = letters.map(char => char.getBoundingClientRect());
+      const lastBox = boxes.at(-1);
+      const lastLetter = letters.at(-1);
+      if (!lastBox || !viewportWidth || !viewportHeight || !passHeight) return;
+      const centers = boxes.map(box => box.left - wordmarkLeft + box.width / 2);
+      const originX = wordmarkLeft - Number(gsap.getProperty(wordmark, 'x'));
+      let inkRight = lastBox.width;
+      if (glyphContext) {
+        const { fontStyle, fontWeight, fontSize, fontFamily } = getComputedStyle(lastLetter);
+        glyphContext.font = fontStyle + ' ' + fontWeight + ' ' + fontSize + ' ' + fontFamily;
+        inkRight = glyphContext.measureText(lastLetter.textContent).actualBoundingBoxRight || inkRight;
+      }
+      const travel = Math.max(0, originX + lastBox.left - wordmarkLeft + inkRight - maskBounds.right);
+      const referenceRate = Math.max(0, wordmark.scrollWidth - viewportWidth) * re.travel * passHeight
+        / (viewportHeight + sectionBounds.height);
+      const sweepWidth = viewportWidth * (1 - re.fullAt);
+      const maskOffsetY = maskBounds.top - sectionBounds.top;
+      const revealHeight = viewportHeight * (1 - parseFloat(re.enterEnd) / 100);
+      const endSweep = clamp((passHeight - maskOffsetY) / revealHeight) * viewportWidth - originX + travel;
       geometry = {
         centers,
-        originX: wordmarkLeft - Number(gsap.getProperty(wordmark, 'x')),
-        // Play the reference's first visible interval, then hold at our existing deadline.
-        travel: Math.max(0, wordmark.scrollWidth - viewportWidth) * re.travel * passHeight
-          / (viewportHeight + sectionBounds.height),
+        originX,
+        entryRate: Math.min(referenceRate, travel),
+        travel,
         viewportWidth,
-        sweepWidth: viewportWidth * (1 - re.fullAt),
-        maskOffsetY: mask.getBoundingClientRect().top - sectionBounds.top,
+        sweepWidth,
+        maskOffsetY,
         passHeight,
-        revealHeight: viewportHeight * (1 - parseFloat(re.enterEnd) / 100),
+        revealHeight,
+        followThrough: Math.max(0, centers.at(-1) + sweepWidth - endSweep),
       };
       lastProgress = undefined;
       render(trigger.progress);
@@ -761,8 +794,6 @@ t?d(t,{opacity:0},{opacity:1},.32,0,"linear"):d(a,{backgroundColor:r},{backgroun
       id: 'am-numbers-wordmark-pass',
       trigger: section,
       start: 'top bottom',
-      // When the block is taller than the viewport, full visibility is impossible.
-      // The top alignment is the first point of greatest visibility.
       end: () => section.getBoundingClientRect().height <= window.innerHeight ? 'bottom bottom' : 'top top',
       onUpdate: self => render(self.progress),
       onRefresh: measure,
