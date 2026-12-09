@@ -1,0 +1,7 @@
+/* Use in Journal's existing [data-am-journal-audit] page style. */
+@media (min-width: 48rem) {
+  .section_journal-latest .am-journal-card-link:has(time):has(.am-journal-category) {
+    grid-template-columns: minmax(0, 487fr) minmax(0, 153fr);
+    column-gap: 0;
+  }
+}
