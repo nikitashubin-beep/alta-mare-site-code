@@ -87,6 +87,11 @@ const inlineReveal = `function installInlinePanelReveal(panel, handled, groups) 
     while (next <= eligible && entries[next]?.prepared) {
       const { element, masks, text, originalActionStyle, formItem } = entries[next++];
       timeline.call(() => {
+        // A fully clipped trigger has no intersection area. Apply the clip only once it plays.
+        if (originalActionStyle) {
+          element.style.clipPath = 'inset(0% 0% 100% 0%)';
+          element.style.transitionProperty = 'none';
+        }
         element.style.visibility = 'visible';
         element.removeAttribute('data-am-inline-pending');
       }, [], at);
@@ -140,8 +145,6 @@ const inlineReveal = `function installInlinePanelReveal(panel, handled, groups) 
           transform: element.style.transform,
           transitionProperty: element.style.transitionProperty,
         };
-        element.style.clipPath = 'inset(0% 0% 100% 0%)';
-        element.style.transitionProperty = 'none';
       } else {
         entry.text = K(element);
         element.style.visibility = 'hidden';
