@@ -116,6 +116,15 @@ body .section_journal-hero {
 }
 
 @media (width < 1280px) {
+  [data-adaptive-menu].am-menu-layer {
+    background-color: var(--_am-pilot---bg--orange, #f95f00);
+  }
+
+  html:has([data-adaptive-menu][data-ui-open] > .am-menu-panel:not([inert])),
+  body:has([data-adaptive-menu][data-ui-open] > .am-menu-panel:not([inert])) {
+    background-color: var(--_am-pilot---bg--orange, #f95f00) !important;
+  }
+
   [data-adaptive-menu] > .am-menu-panel {
     --am-menu-gutter: 16px;
     --am-menu-top-inset: 20px;
