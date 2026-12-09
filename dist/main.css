@@ -554,3 +554,45 @@ body main > .section_project-hero ~ .section_projects {
   from { transform: translateY(0); }
   to { transform: translateY(-20rem); }
 }
+.am-cookie-native[data-cookie-consent] .am-cookie-privacy-term[data-roll] :is(.roll, .roll-stack, .roll-line:first-child) {
+  display: contents;
+}
+
+.am-cookie-native[data-cookie-consent] .am-cookie-privacy-term[data-roll] .roll-line[aria-hidden] {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html.am-desktop-hover .am-cookie-native[data-cookie-consent][data-cookie-ready] .am-cookie-privacy-term:has(> .roll) {
+    text-decoration: none;
+  }
+
+  html.am-desktop-hover .am-cookie-native[data-cookie-consent] .am-cookie-privacy-term[data-roll] > .roll {
+    display: inline-flex;
+    align-items: flex-start;
+    vertical-align: baseline;
+  }
+
+  html.am-desktop-hover .am-cookie-native[data-cookie-consent] .am-cookie-privacy-term[data-roll] :is(.roll-stack, .roll-line) {
+    display: block;
+  }
+
+  html.am-desktop-hover .am-cookie-native[data-cookie-consent] .am-cookie-privacy-term[data-roll] .roll-line:first-child {
+    text-decoration: underline solid currentColor;
+    text-decoration-thickness: .04em;
+    text-underline-offset: .24em;
+  }
+
+  html.am-desktop-hover .am-cookie-native[data-cookie-consent] .am-cookie-privacy-term[data-roll] .roll-at {
+    position: static;
+  }
+
+  html.am-desktop-hover .am-cookie-native[data-cookie-consent] .am-cookie-privacy-term[data-roll] .roll-ul {
+    display: block !important;
+  }
+  @media (resolution < 2dppx) {
+    html.am-desktop-hover .am-cookie-native[data-cookie-consent] .am-cookie-privacy-term[data-roll] .roll-ul {
+      min-block-size: 1px;
+    }
+  }
+}
