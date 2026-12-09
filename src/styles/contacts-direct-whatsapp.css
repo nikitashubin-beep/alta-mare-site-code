@@ -1,0 +1,11 @@
+.section_contacts .am-contact-form-panel:not([data-am-outcome-panel]):has(> [data-inner-form-direct] a[href]) {
+  padding-block-end: 0;
+}
+
+.section_contacts .am-contact-form-panel > [data-inner-form-direct] {
+  text-align: start;
+}
+
+.section_contacts .am-contact-form-panel[data-am-outcome-panel] > [data-inner-form-direct] {
+  display: none;
+}
