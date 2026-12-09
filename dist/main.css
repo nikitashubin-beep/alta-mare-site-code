@@ -198,3 +198,30 @@ body .section_journal-hero {
   inset-block-end: -1px;
   background-color: var(--_am-pilot---bg--taupe, #e5dcc8) !important;
 }
+
+/* Fit the full vector in the component and anchor it to the Figma baseline. */
+.section_cta:has(> .am-pilot-nda-wrap[data-anim-group])::before {
+  top: 0;
+  bottom: 0;
+  height: auto;
+  background-size: contain;
+}
+
+@media (min-width: 1280px) {
+  .section_cta:has(> .am-pilot-nda-wrap[data-anim-group])::before {
+    bottom: 2px;
+  }
+}
+
+/* The orange block's final gap also positions its bottom-aligned pattern. */
+@media (max-width: 1279px) {
+  .section_cta[data-wf--am-nda-cta--variant="base"] > .am-pilot-nda-wrap[data-anim-group] > a[data-btn] {
+    margin-block-start: 3.5rem !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .section_cta[data-wf--am-nda-cta--variant="base"] > .am-pilot-nda-wrap[data-anim-group] > a[data-btn] {
+    margin-block-start: 2rem !important;
+  }
+}
