@@ -644,11 +644,31 @@ html:not(.is-preload, .is-cover):has([data-adaptive-menu][data-ui-open]:not([hid
 [data-am-menu-toolbar-edge="bottom"] {
   inset-block-end: 0;
 }
+
+.section_home-numbers[data-numbers] .am-numbers-wordmark-mask[data-marquee-mask] {
+  --am-numbers-wordmark-size: min(20vw, 50svh);
+  --am-numbers-wordmark-top: clamp(16px, 4vw - 15px, min(72px, 8svh));
+  --am-numbers-wordmark-fade-start: calc(var(--am-numbers-wordmark-top) + .4 * var(--am-numbers-wordmark-size));
+  --am-numbers-wordmark-fade-depth: calc(.32 * var(--am-numbers-wordmark-size));
+  mask-image: linear-gradient(#000 var(--am-numbers-wordmark-fade-start),
+    rgb(0 0 0 / .7) calc(var(--am-numbers-wordmark-fade-start) + var(--am-numbers-wordmark-fade-depth)),
+    transparent) !important;
+}
+
+.section_home-numbers[data-numbers] .am-numbers-wordmark-mask[data-marquee-mask][data-am-scroll-layer] {
+  mask-image: none !important;
+}
+
+.section_home-numbers[data-numbers] .am-numbers-wordmark-mask[data-marquee-mask][data-am-scroll-layer]::after {
+  inset-block-start: var(--am-numbers-wordmark-fade-start);
+  background-image: linear-gradient(transparent, rgb(255 244 222 / .3) var(--am-numbers-wordmark-fade-depth), #fff4de);
+}
+
 .section_home-numbers[data-numbers] [data-numbers-wordmark][data-marquee] {
   position: relative;
-  inset-block-start: clamp(16px, 4vw - 15px, min(72px, 8svh));
+  inset-block-start: var(--am-numbers-wordmark-top);
   margin-inline: auto;
-  font-size: min(20vw, 50svh);
+  font-size: var(--am-numbers-wordmark-size);
   line-height: .85;
   text-box-trim: trim-both;
   text-box-edge: cap alphabetic;
