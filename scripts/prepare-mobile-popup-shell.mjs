@@ -15,7 +15,10 @@ function getPopupBackdrop(root) {
   const existing = k('[data-popup-overlay]', root);
   if (!root.matches('[data-popup="enquiry"][data-modal="form"]')) return existing;
 
-  if (!matchMedia('(max-width:767px)').matches) {
+  const isMobile = matchMedia(
+    '(max-width: 767px), (hover: none) and (pointer: coarse)'
+  ).matches;
+  if (!isMobile) {
     if (!existing?.hasAttribute('data-am-proposal-backdrop')) return existing;
     existing.remove();
     return null;
