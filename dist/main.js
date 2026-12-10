@@ -785,50 +785,81 @@ s.card.style.clipPath||t.set(s.card,{clipPath:ae(0)}),u.to(s.card,{y:s.from,scal
   wordmark.textContent = wordmark.textContent.replace(/\.\s*yacht services\s*$/i, '').trim();
   wordmark.style.visibility = 'visible';
   const media = gsap.matchMedia();
-
-  media.add('(prefers-reduced-motion: no-preference)', () => {
-    const opacity = Number(getComputedStyle(wordmark).opacity);
+  media.add('(prefers-reduced-motion: no-preference) and (forced-colors: none)', () => {
     const touch = matchMedia('(pointer:coarse) and (hover:none)').matches;
     if (touch) {
       amTouchScrollStyles();
       mask.setAttribute('data-am-scroll-layer', '');
     }
 
-    gsap.set(wordmark, { x: 0, y: 0, opacity: 0, ...(touch && { force3D: true }) });
+    const split = window.SplitText.create(wordmark, { type: 'chars', charsClass: 'am-char' });
+    const chars = split.chars.filter(char => char.textContent.trim());
+    gsap.set(split.chars, { display: 'inline-block' });
+    gsap.set(chars, { yPercent: 100 });
+    // Clip the rising letters to the existing line box without resizing the outer mask.
+    gsap.set(wordmark, { x: 0, clipPath: 'inset(-.08em -.08em 0)', ...(touch && { force3D: true }) });
     const setX = gsap.quickSetter(wordmark, 'x', 'px');
-    const setY = gsap.quickSetter(wordmark, 'y', 'px');
-    const setOpacity = gsap.quickSetter(wordmark, 'opacity');
+    const setY = chars.map(char => gsap.quickSetter(char, 'yPercent'));
+    const current = chars.map(() => 100);
+    const targets = chars.map(() => 100);
+    const revealDistance = 1 - parseFloat(re.enterEnd) / 100;
+    const referenceTravel = (3.86 - 1) * re.travel; // Preview track measured at 3.86× viewport width.
     let geometry;
-    let lastProgress;
-    let y = 0;
+    let ticking = false;
+
+    const paint = () => {
+      const follow = 1 - Math.pow(1 - re.follow, gsap.ticker.deltaRatio(60) || 1);
+      let moving = false;
+      current.forEach((value, index) => {
+        let next = value + (targets[index] - value) * follow;
+        if (Math.abs(targets[index] - next) < .05) next = targets[index];
+        else moving = true;
+        if (next !== value) setY[index](next);
+        current[index] = next;
+      });
+      if (!moving) {
+        gsap.ticker.remove(paint);
+        ticking = false;
+      }
+    };
 
     const render = progress => {
-      if (!geometry || progress === lastProgress) return;
-      lastProgress = progress;
-      const { travel, lift, visibleAfter } = geometry;
-      const phase = clamp((progress - visibleAfter) / (1 - visibleAfter));
-      const reveal = ease(clamp(phase * 2.5));
-      y = lift * (1 - reveal);
-      setX(travel * (1 - 2 * phase));
-      setY(y);
-      setOpacity(opacity * reveal);
+      if (!geometry) return;
+      const { travel, screenPerPass, opening, spread, centers } = geometry;
+      const entry = clamp(progress * screenPerPass / revealDistance);
+      // The reference reveals from the left as its oversized track advances.
+      // Keep that wave and its opening beat inside the fitted brand name.
+      const sweep = entry + progress * referenceTravel;
+      centers.forEach((center, index) => {
+        targets[index] = 100 * (1 - ease(clamp((sweep - (opening + spread * center)) / (1 - re.fullAt))));
+      });
+      setX(travel * (1 - 2 * progress));
+      if (!ticking && targets.some((value, index) => value !== current[index])) {
+        ticking = true;
+        gsap.ticker.add(paint);
+      }
     };
 
     const measure = trigger => {
       const viewport = window.innerHeight;
-      const sectionBounds = section.getBoundingClientRect();
-      const maskBounds = mask.getBoundingClientRect();
       const wordBounds = wordmark.getBoundingClientRect();
-      const passHeight = Math.min(sectionBounds.height, viewport);
-      if (!passHeight || !wordBounds.width) return;
-      const viewportWidth = document.documentElement.clientWidth;
-      const width = Math.min(viewportWidth, maskBounds.right) - Math.max(0, maskBounds.left);
-      const lift = Math.min(8, wordBounds.height * .08);
+      const bounds = mask.getBoundingClientRect();
+      const width = Math.min(document.documentElement.clientWidth, bounds.right) - Math.max(0, bounds.left);
+      if (!viewport || !width || !wordBounds.width || chars.length < 2) return;
+      const distance = trigger.end - trigger.start;
+      const screenPerPass = distance / viewport;
+      if (screenPerPass <= 0) return;
+      const mids = chars.map(char => {
+        const rect = char.getBoundingClientRect();
+        return rect.left - wordBounds.left + rect.width / 2;
+      });
+      const first = mids[0];
+      const last = mids[mids.length - 1];
       const travel = Math.max(0, Math.min(width * .03, (width - wordBounds.width) / 2 - 12));
-      // Start revealing only after the whole line can enter from the lower viewport edge.
-      const visibleAfter = Math.min(.95, (wordBounds.bottom - y - sectionBounds.top + lift + 3) / passHeight);
-      geometry = { travel, lift, visibleAfter };
-      lastProgress = undefined;
+      const fontSize = parseFloat(getComputedStyle(wordmark).fontSize);
+      const opening = first / fontSize * .36;
+      const spread = 1 + revealDistance / screenPerPass * referenceTravel - (1 - re.fullAt) - opening;
+      geometry = { travel, screenPerPass, opening, spread, centers: mids.map(value => (value - first) / (last - first)) };
       render(trigger.progress);
     };
 
@@ -836,7 +867,8 @@ s.card.style.clipPath||t.set(s.card,{clipPath:ae(0)}),u.to(s.card,{y:s.from,scal
       id: 'am-numbers-wordmark-pass',
       trigger: section,
       start: 'top bottom',
-      end: () => section.getBoundingClientRect().height <= window.innerHeight ? 'bottom bottom' : 'top top',
+      end: 'bottom top',
+      invalidateOnRefresh: true,
       onUpdate: self => render(self.progress),
       onRefresh: measure,
     });
@@ -845,8 +877,10 @@ s.card.style.clipPath||t.set(s.card,{clipPath:ae(0)}),u.to(s.card,{y:s.from,scal
     const refreshFonts = () => trigger.refresh();
     document.fonts?.addEventListener('loadingdone', refreshFonts);
     return () => {
+      gsap.ticker.remove(paint);
       document.fonts?.removeEventListener('loadingdone', refreshFonts);
       if (touch) mask.removeAttribute('data-am-scroll-layer');
+      split.revert();
     };
   });
 }
