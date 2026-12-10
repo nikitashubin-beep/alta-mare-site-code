@@ -79,7 +79,7 @@ O("[data-roll]",e).forEach(a=>{if(a.querySelector(":scope > .roll")||De(a),a.clo
       });
     });
     if (!fills.length || !anchor || !bands.length) return;
-    gsap.matchMedia().add({ adaptive: Ke, desktop: '(min-width: 1280px)' }, ({ conditions }) => {
+    gsap.matchMedia().add({ adaptive: Ke, desktop: '(min-width: 1280px)' }, () => {
       let covered = false;
       const syncBackground = ({ progress }) => {
         const next = progress === 1;
@@ -97,7 +97,7 @@ O("[data-roll]",e).forEach(a=>{if(a.querySelector(":scope > .roll")||De(a),a.clo
         yPercent: 0,
         ease: 'none',
         scrollTrigger: {
-          trigger: conditions.adaptive && tail ? tail : anchor,
+          trigger: tail || anchor,
           start: Ve.start,
           end: () => '+=' + window.innerHeight * Ve.fill,
           scrub: true,
@@ -834,10 +834,17 @@ if(closeGlyph){
   else u.to(closeGlyph,{opacity:0,duration:.16,ease:"power1.out"},d);
 }
 s.card.style.clipPath||t.set(s.card,{clipPath:ae(0)}),u.to(s.card,{y:s.from,scale:N.scaleTo,clipPath:ae(N.clipTo),duration:N.close,ease:N.closeEase},d),u.to(s.overlay||s.root,s.overlay?{...popupBackdropFrame(s.overlay,0),duration:N.close*.8,ease:"none"}:{backgroundColor:s.bgFrom,duration:N.close*.8,ease:"none"},d+N.close*.2)}return document.addEventListener("click",i=>{let s=i.target.closest('[data-popup-open]:not([data-popup-open=""])');if(s){i.preventDefault(),n(s.getAttribute("data-popup-open"),s);return}a&&(i.target.closest("[data-popup-close]")||i.target===a.root)&&(i.preventDefault(),o())}),document.addEventListener("wheel",i=>{!a||i.ctrlKey||a.card.contains(i.target)||(a.card.scrollTop+=i.deltaY*(i.deltaMode===1?16:i.deltaMode===2?a.card.clientHeight:1))},{passive:!0}),document.addEventListener("keydown",i=>{if(!a)return;if(i.key==="Escape"){o();return}if(i.key!=="Tab")return;let s=O(na,a.card).filter(d=>d.offsetParent!==null);if(!s.length)return;let c=s[0],u=s[s.length-1];i.shiftKey&&(document.activeElement===c||document.activeElement===a.card)?(i.preventDefault(),u.focus()):!i.shiftKey&&document.activeElement===u&&(i.preventDefault(),c.focus())}),{open:n,close:o}}function prepareNumbersWordmark(wordmark, mask, section, gsap, scrollTrigger, ease, clamp) {
-  wordmark.textContent = wordmark.textContent.replace(/\.\s*yacht services\s*$/i, '').trim();
+  const original = wordmark.textContent;
+  const name = original.replace(/\.\s*yacht services\s*$/i, '').trim();
   wordmark.style.visibility = 'visible';
   const media = gsap.matchMedia();
-  media.add('(prefers-reduced-motion: no-preference) and (forced-colors: none)', () => {
+  media.add({
+    compact: '(width < 1280px)',
+    desktop: '(width >= 1280px)',
+    static: '(prefers-reduced-motion: reduce), (forced-colors: active)',
+  }, ({ conditions }) => {
+    wordmark.textContent = conditions.compact ? original : name;
+    if (conditions.static) return;
     const touch = matchMedia('(pointer:coarse) and (hover:none)').matches;
     if (touch) {
       amTouchScrollStyles();
@@ -855,7 +862,6 @@ s.card.style.clipPath||t.set(s.card,{clipPath:ae(0)}),u.to(s.card,{y:s.from,scal
     const targets = chars.map(() => 100);
     const revealDistance = 1 - parseFloat(re.enterEnd) / 100;
     let geometry;
-    let previousPass = 0;
     let ticking = false;
 
     const paint = () => {
@@ -876,33 +882,43 @@ s.card.style.clipPath||t.set(s.card,{clipPath:ae(0)}),u.to(s.card,{y:s.from,scal
 
     const render = progress => {
       if (!geometry) return;
-      const {
-        travel, overhang, totalScroll, passHeight, revealHeight,
-        viewportWidth, baseLeft, mids, referenceRate, followThrough,
-      } = geometry;
-      const scroll = progress * totalScroll;
-      const pass = clamp(scroll / passHeight);
-      const entry = clamp(scroll / revealHeight);
-      const jumpedToEnd = pass === 1 && previousPass < .9;
-      previousPass = pass;
-      // Keep the preview's opening pace and complete the finite name while it is still visible.
-      const phase = clamp((pass - .45) / .55);
-      const settle = phase * phase * (3 - 2 * phase);
-      const referenceX = referenceRate * pass;
-      const x = overhang
-        ? -(referenceX + (overhang - referenceX) * settle)
-        : travel * (1 - 2 * progress);
-      const sweep = viewportWidth * entry - (baseLeft + x) + followThrough * settle;
-      const revealWidth = viewportWidth * (1 - re.fullAt);
-      mids.forEach((mid, index) => {
-        targets[index] = pass === 1 ? 0
-          : 100 * (1 - ease(clamp((sweep - mid) / revealWidth)));
-        if (jumpedToEnd && current[index] !== 0) {
-          current[index] = 0;
-          setY[index](0);
-        }
-      });
-      setX(x);
+      if (conditions.compact) {
+        const { viewportWidth, totalScroll, clientTravel, baseLeft, maskOffset, revealHeight, mids } = geometry;
+        const x = -clientTravel * progress;
+        const entry = clamp((progress * totalScroll - maskOffset) / revealHeight);
+        const wordLeft = baseLeft + x + (1 - entry) * viewportWidth;
+        const sweep = viewportWidth * (1 - re.fullAt);
+        mids.forEach((mid, index) => {
+          targets[index] = 100 * (1 - ease(clamp((viewportWidth - (wordLeft + mid)) / sweep)));
+        });
+        setX(x);
+      } else {
+        const {
+          travel, overhang, totalScroll, passHeight, revealHeight,
+          viewportWidth, baseLeft, mids, referenceRate, followThrough,
+        } = geometry;
+        const scroll = progress * totalScroll;
+        const pass = clamp(scroll / passHeight);
+        const entry = clamp(scroll / revealHeight);
+        // Keep the preview's opening pace and complete the finite name while it is still visible.
+        const phase = clamp((pass - .45) / .55);
+        const settle = phase * phase * (3 - 2 * phase);
+        const referenceX = referenceRate * pass;
+        const x = overhang
+          ? -(referenceX + (overhang - referenceX) * settle)
+          : travel * (1 - 2 * progress);
+        const sweep = viewportWidth * entry - (baseLeft + x) + followThrough * settle;
+        const revealWidth = viewportWidth * (1 - re.fullAt);
+        mids.forEach((mid, index) => {
+          targets[index] = pass === 1 ? 0
+            : 100 * (1 - ease(clamp((sweep - mid) / revealWidth)));
+          if (pass === 1 && current[index] !== 0) {
+            current[index] = 0;
+            setY[index](0);
+          }
+        });
+        setX(x);
+      }
       if (!ticking && targets.some((value, index) => value !== current[index])) {
         ticking = true;
         gsap.ticker.add(paint);
@@ -922,17 +938,27 @@ s.card.style.clipPath||t.set(s.card,{clipPath:ae(0)}),u.to(s.card,{y:s.from,scal
         const rect = char.getBoundingClientRect();
         return rect.left - wordBounds.left + rect.width / 2;
       });
-      const lineOverflow = Math.max(0, wordBounds.width - width);
-      const tracking = parseFloat(getComputedStyle(wordmark).letterSpacing) || 0;
-      // Negative tracking reduces the ending advance without shrinking the glyph ink.
-      const overhang = lineOverflow ? lineOverflow + Math.max(0, -tracking / 2) : 0;
+      const viewportWidth = window.innerWidth;
+      const baseLeft = wordBounds.left - gsap.getProperty(wordmark, 'x');
+      const revealHeight = viewport * revealDistance;
+      if (conditions.compact) {
+        geometry = {
+          viewportWidth,
+          totalScroll: distance,
+          clientTravel: Math.max(0, wordmark.scrollWidth - viewportWidth) * re.travel,
+          baseLeft,
+          maskOffset: bounds.top - section.getBoundingClientRect().top,
+          revealHeight,
+          mids,
+        };
+        render(trigger.progress);
+        return;
+      }
+      const overhang = Math.max(0, wordBounds.width - width);
       const travel = Math.max(0, Math.min(width * .03, (width - wordBounds.width) / 2 - 12));
       const totalScroll = distance;
       const passHeight = Math.min(viewport, totalScroll - viewport);
       if (passHeight <= 0) return;
-      const revealHeight = viewport * revealDistance;
-      const viewportWidth = window.innerWidth;
-      const baseLeft = wordBounds.left - gsap.getProperty(wordmark, 'x');
       // Client preview's source line measured 3.86 viewport widths across breakpoints.
       const referenceRate = Math.min(overhang, (3.86 - 1) * viewportWidth * re.travel * passHeight / totalScroll);
       const sweepAtFinish = viewportWidth * clamp(passHeight / revealHeight) - baseLeft + overhang;
