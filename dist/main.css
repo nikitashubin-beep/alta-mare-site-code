@@ -11,6 +11,10 @@ form[data-am-enquiry] input.am-form-input[name="phone"]:focus:placeholder-shown[
   opacity: 1;
 }
 
+.section_home-numbers > [data-numbers-band]:has(+ [data-numbers-tail]) > [data-numbers-fill] {
+  inset-block-end: -1px;
+}
+
 @media (max-width: 767px) {
   .section_home-numbers [data-numbers-tail]:last-child {
     background-image: linear-gradient(to top, var(--_am-pilot---bg--orange, #f95f00) 2px, transparent 2px);
