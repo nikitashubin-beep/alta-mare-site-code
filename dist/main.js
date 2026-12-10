@@ -848,14 +848,12 @@ s.card.style.clipPath||t.set(s.card,{clipPath:ae(0)}),u.to(s.card,{y:s.from,scal
     const chars = split.chars.filter(char => char.textContent.trim());
     gsap.set(split.chars, { display: 'inline-block' });
     gsap.set(chars, { yPercent: 100 });
-    // Clip the rising letters to the existing line box without resizing the outer mask.
-    gsap.set(wordmark, { x: 0, clipPath: 'inset(-.08em -.08em 0)', ...(touch && { force3D: true }) });
+    gsap.set(wordmark, { x: 0, ...(touch && { force3D: true }) });
     const setX = gsap.quickSetter(wordmark, 'x', 'px');
     const setY = chars.map(char => gsap.quickSetter(char, 'yPercent'));
     const current = chars.map(() => 100);
     const targets = chars.map(() => 100);
     const revealDistance = 1 - parseFloat(re.enterEnd) / 100;
-    const referenceTravel = (3.86 - 1) * re.travel; // Preview track measured at 3.86× viewport width.
     let geometry;
     let ticking = false;
 
@@ -877,15 +875,31 @@ s.card.style.clipPath||t.set(s.card,{clipPath:ae(0)}),u.to(s.card,{y:s.from,scal
 
     const render = progress => {
       if (!geometry) return;
-      const { travel, screenPerPass, opening, spread, centers } = geometry;
-      const entry = clamp(progress * screenPerPass / revealDistance);
-      // The reference reveals from the left as its oversized track advances.
-      // Keep that wave and its opening beat inside the fitted brand name.
-      const sweep = entry + progress * referenceTravel;
-      centers.forEach((center, index) => {
-        targets[index] = 100 * (1 - ease(clamp((sweep - (opening + spread * center)) / (1 - re.fullAt))));
+      const {
+        travel, overhang, totalScroll, passHeight, revealHeight,
+        viewportWidth, baseLeft, mids, referenceRate, followThrough,
+      } = geometry;
+      const scroll = progress * totalScroll;
+      const pass = clamp(scroll / passHeight);
+      const entry = clamp(scroll / revealHeight);
+      // Keep the preview's opening pace and complete the finite name while it is still visible.
+      const phase = clamp((pass - .45) / .55);
+      const settle = phase * phase * (3 - 2 * phase);
+      const referenceX = referenceRate * pass;
+      const x = overhang
+        ? -(referenceX + (overhang - referenceX) * settle)
+        : travel * (1 - 2 * progress);
+      const sweep = viewportWidth * entry - (baseLeft + x) + followThrough * settle;
+      const revealWidth = viewportWidth * (1 - re.fullAt);
+      mids.forEach((mid, index) => {
+        targets[index] = pass === 1 ? 0
+          : 100 * (1 - ease(clamp((sweep - mid) / revealWidth)));
+        if (pass === 1 && current[index] !== 0) {
+          current[index] = 0;
+          setY[index](0);
+        }
       });
-      setX(travel * (1 - 2 * progress));
+      setX(x);
       if (!ticking && targets.some((value, index) => value !== current[index])) {
         ticking = true;
         gsap.ticker.add(paint);
@@ -905,13 +919,22 @@ s.card.style.clipPath||t.set(s.card,{clipPath:ae(0)}),u.to(s.card,{y:s.from,scal
         const rect = char.getBoundingClientRect();
         return rect.left - wordBounds.left + rect.width / 2;
       });
-      const first = mids[0];
-      const last = mids[mids.length - 1];
+      const overhang = Math.max(0, wordBounds.width - width);
       const travel = Math.max(0, Math.min(width * .03, (width - wordBounds.width) / 2 - 12));
-      const fontSize = parseFloat(getComputedStyle(wordmark).fontSize);
-      const opening = first / fontSize * .36;
-      const spread = 1 + revealDistance / screenPerPass * referenceTravel - (1 - re.fullAt) - opening;
-      geometry = { travel, screenPerPass, opening, spread, centers: mids.map(value => (value - first) / (last - first)) };
+      const totalScroll = distance;
+      const passHeight = Math.min(viewport, totalScroll - viewport);
+      if (passHeight <= 0) return;
+      const revealHeight = viewport * revealDistance;
+      const viewportWidth = window.innerWidth;
+      const baseLeft = wordBounds.left - gsap.getProperty(wordmark, 'x');
+      // Client preview's source line measured 3.86 viewport widths across breakpoints.
+      const referenceRate = Math.min(overhang, (3.86 - 1) * viewportWidth * re.travel * passHeight / totalScroll);
+      const sweepAtFinish = viewportWidth * clamp(passHeight / revealHeight) - baseLeft + overhang;
+      const followThrough = Math.max(0, mids.at(-1) + viewportWidth * (1 - re.fullAt) - sweepAtFinish);
+      geometry = {
+        travel, overhang, totalScroll, passHeight, revealHeight, viewportWidth,
+        baseLeft, mids, referenceRate, followThrough,
+      };
       render(trigger.progress);
     };
 
