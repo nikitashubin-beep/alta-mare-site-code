@@ -1124,7 +1124,7 @@ const contactMarkupReady = waitForContactMarkup();
 const entryReady = ready => contactMarkupReady ? Promise.all([ready, contactMarkupReady]) : ready;
 d==="preload"?entryReady(T).then(()=>{oe(ce.visited,"1"),_("anchor",C),A(),gt(l,g)}):d==="cover"?(oe(ce.transition,null),entryReady(stillEntryReady || x).then(()=>{_("anchor",C),A(),gt(l,g)})):entryReady(x).then(()=>{_("anchor",C),A(),u&&!v?_("text-reveal",ve):ft(V.textAfterNoVeil,!0),g?.(),t.refresh()})}),window.addEventListener("load",()=>{_("roll-links (late)",ee),_("buttons (late)",ke),setTimeout(()=>_("dropdowns (late)",he)),t.refresh()}),window.AltaMare={lenis:l,leaveTo:g=>be(g,l),mode:d,popups:w}})()})();
 
-// Extend the shared footer stripe into any web-drawable iOS inset.
+// Tint the iPhone Safari bottom edge as the footer enters the viewport.
 // WebKit can sample a fixed edge's background for its own toolbar area.
 (() => {
   if (!amUsesIPhoneSafariEdges()) return;
@@ -1140,26 +1140,13 @@ d==="preload"?entryReady(T).then(()=>{oe(ce.visited,"1"),_("anchor",C),A(),gt(l,
 
     if (document.querySelector('.section_404')) return;
     const footer = document.querySelector('footer.am-footer');
-    if (!footer) return;
-    const getStripe = () => footer.querySelector(':scope > .am-figma-stripe[data-am-illustration]');
-    if (getStripe()) {
-      mount(footer, getStripe());
-      return;
-    }
-
-    // The existing footer renderer adds the stripe after the footer markup is ready.
-    const observer = new MutationObserver(() => {
-      if (!getStripe()) return;
-      observer.disconnect();
-      mount(footer, getStripe());
-    });
-    observer.observe(footer, { childList: true });
+    if (footer) mount(footer);
   };
 
-  const mount = (footer, stripe) => {
+  const mount = (footer) => {
     const style = document.createElement('style');
     style.id = 'am-ios-footer-edge';
-    style.textContent = "body .am-footer {\n  --am-footer-edge-height: env(safe-area-inset-bottom, 0px);\n  padding-bottom: calc(2rem + var(--am-footer-edge-height));\n}\n\n@media (max-width: 767px) {\n  body .am-footer {\n    --am-footer-edge-height: calc(12px + env(safe-area-inset-bottom, 0px));\n    min-height: calc(54rem + var(--am-footer-edge-height));\n  }\n}\n\nfooter.am-footer > .am-figma-stripe[data-am-illustration] {\n  bottom: 0;\n  height: calc(2rem + var(--am-footer-edge-height));\n}\n\n#am-footer-toolbar-edge {\n  display: none;\n}\n\nhtml:not(.is-preload, .is-cover):not(:has([data-adaptive-menu][data-ui-open], [data-modal][data-ui-open], [data-popup].is-open))\n#am-footer-toolbar-edge:not([hidden]) {\n  display: block;\n  position: fixed;\n  z-index: 2147483647;\n  inset-inline: 0;\n  bottom: 0;\n  height: var(--am-footer-sampler-height, 12px);\n  background-color: var(--am-footer-tint, #fff4de);\n  /* The fixed edge can give Safari a color while the stripe paints all pixels. */\n  -webkit-background-clip: text;\n  background-clip: text;\n  pointer-events: none;\n}\n\nhtml[data-am-iphone-footer-end] #am-footer-toolbar-edge {\n  --am-footer-sampler-height: 14px;\n}\n\nhtml[data-am-iphone-footer-end]:not(.is-preload, .is-cover):not(:has([data-adaptive-menu][data-ui-open], [data-modal][data-ui-open], [data-popup].is-open)),\nhtml[data-am-iphone-footer-end]:not(.is-preload, .is-cover):not(:has([data-adaptive-menu][data-ui-open], [data-modal][data-ui-open], [data-popup].is-open)) body {\n  background-color: #020838 !important;\n}\n";
+    style.textContent = "@media (width < 768px) {\n  body .am-footer {\n    --am-footer-edge-height: calc(12px + env(safe-area-inset-bottom, 0px));\n    min-height: calc(54rem + var(--am-footer-edge-height));\n    padding-bottom: calc(2rem + var(--am-footer-edge-height));\n  }\n\n  footer.am-footer > .am-figma-stripe[data-am-illustration] {\n    bottom: var(--am-footer-edge-height);\n    height: 2rem;\n  }\n}\n\n[data-am-footer-end-marker] {\n  position: absolute;\n  inset: auto 0 0;\n  height: 12px;\n  visibility: hidden;\n  pointer-events: none;\n}\n\n#am-footer-toolbar-edge {\n  display: none;\n}\n\nhtml:not(.is-preload, .is-cover):not(:has([data-adaptive-menu][data-ui-open], [data-modal][data-ui-open], [data-popup].is-open))\n#am-footer-toolbar-edge:not([hidden]) {\n  display: block;\n  position: fixed;\n  z-index: 2147483647;\n  inset-inline: 0;\n  bottom: 0;\n  height: var(--am-footer-sampler-height, 12px);\n  background-color: var(--am-footer-tint, #fff4de);\n  /* WebKit can sample the background without painting over the stripe. */\n  -webkit-background-clip: text;\n  background-clip: text;\n  pointer-events: none;\n}\n\nhtml[data-am-iphone-footer-end] #am-footer-toolbar-edge {\n  --am-footer-sampler-height: 14px;\n}\n\nhtml[data-am-iphone-footer-end]:not(.is-preload, .is-cover):not(:has([data-adaptive-menu][data-ui-open], [data-modal][data-ui-open], [data-popup].is-open)),\nhtml[data-am-iphone-footer-end]:not(.is-preload, .is-cover):not(:has([data-adaptive-menu][data-ui-open], [data-modal][data-ui-open], [data-popup].is-open)) body {\n  background-color: #020838 !important;\n}\n";
     document.body.append(style);
 
     const edge = document.createElement('div');
@@ -1170,41 +1157,43 @@ d==="preload"?entryReady(T).then(()=>{oe(ce.visited,"1"),_("anchor",C),A(),gt(l,
 
     const canvas = getComputedStyle(document.documentElement).backgroundColor;
     const [red, green, blue] = canvas.match(/^rgb\(\s*(\d+),\s*(\d+),\s*(\d+)\s*\)$/)?.slice(1).map(Number) ?? [255, 244, 222];
-    edge.style.setProperty('--am-footer-neutral', 'rgb(' + [red, green, blue].join(', ') + ')');
-    const tintDistance = 128;
+    const neutral = 'rgb(' + [red, green, blue].join(', ') + ')';
+    edge.style.setProperty('--am-footer-neutral', neutral);
+    const endMarker = document.createElement('span');
+    endMarker.setAttribute('data-am-footer-end-marker', '');
+    endMarker.setAttribute('aria-hidden', 'true');
+    footer.append(endMarker);
+
     let lastColor;
-    // Measure the whole footer so fast jumps and content relayouts are also observed.
-    // Each callback already includes the geometry, so scroll does not force layout.
-    const threshold = Array.from({ length: 257 }, (_, index) => index / 256);
     const observer = new IntersectionObserver(entries => {
       for (const entry of entries) {
-        const viewportBottom = entry.rootBounds?.bottom ?? window.innerHeight;
-        if (entry.target === stripe) {
-          // A whole footer can keep the same intersection ratio before reaching its end.
+        if (entry.target === endMarker) {
+          const viewportBottom = entry.rootBounds?.bottom ?? window.innerHeight;
           const atEnd = entry.isIntersecting && entry.boundingClientRect.bottom <= viewportBottom + 1;
           document.documentElement.toggleAttribute('data-am-iphone-footer-end', atEnd);
           continue;
         }
-        if (edge.hidden && !entry.isIntersecting) continue;
-        const progress = Math.max(0, Math.min(1, (viewportBottom - entry.boundingClientRect.top) / tintDistance));
-        const channel = (from, to) => Math.round(from + (to - from) * progress);
-        const color = `rgb(${channel(red, 2)}, ${channel(green, 8)}, ${channel(blue, 56)})`;
+        const visible = entry.isIntersecting && entry.intersectionRect.height > 0;
+        if (edge.hidden && !visible) continue;
+        const color = visible ? '#020838' : neutral;
         if (color !== lastColor) {
           edge.style.setProperty('--am-footer-tint', color);
           lastColor = color;
         }
+        // Keep the neutral sample on reverse scroll so Safari can clear its cached color.
         if (edge.hidden) edge.hidden = false;
       }
-    }, { threshold });
+    // Zero and epsilon distinguish edge contact from the first positive area.
+    }, { threshold: [0, Number.EPSILON, 11 / 12, 1] });
     observer.observe(footer);
-    observer.observe(stripe);
+    observer.observe(endMarker);
 
     window.addEventListener('pageshow', event => {
       if (!event.persisted) return;
       observer.unobserve(footer);
-      observer.unobserve(stripe);
+      observer.unobserve(endMarker);
       observer.observe(footer);
-      observer.observe(stripe);
+      observer.observe(endMarker);
     });
   };
 
