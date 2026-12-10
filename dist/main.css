@@ -783,3 +783,12 @@ html:not(.is-preload, .is-cover) [data-popup].is-open [data-am-popup-toolbar-edg
 .section_home-numbers[data-numbers][data-am-numbers-covered] [data-numbers-band]::before {
   opacity: 0;
 }
+
+.section_home-numbers[data-numbers][data-am-numbers-covered] [data-numbers-fill] {
+  visibility: hidden;
+}
+
+.section_home-numbers[data-numbers][data-am-numbers-covered] + .section_projects-1 {
+  /* Paint the existing orange overlap above the Numbers section's clipped edge. */
+  isolation: isolate;
+}
