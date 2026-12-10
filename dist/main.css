@@ -771,3 +771,15 @@ html:not(.is-preload, .is-cover) [data-popup].is-open [data-am-popup-toolbar-edg
   text-box-trim: trim-both;
   text-box-edge: cap alphabetic;
 }
+
+.section_home-numbers[data-numbers][data-am-numbers-covered] {
+  background-image: linear-gradient(
+    to bottom,
+    transparent var(--am-numbers-bands-top),
+    var(--_am-pilot---bg--orange, #f95f00) var(--am-numbers-bands-top)
+  );
+}
+
+.section_home-numbers[data-numbers][data-am-numbers-covered] [data-numbers-band]::before {
+  opacity: 0;
+}
