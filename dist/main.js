@@ -552,7 +552,7 @@ function installNdaReveal() {
         ease: "am-soft",
         immediateRender: false,
         clearProps: "transform",
-      });
+      }, "-=0.18");
       timeline.play();
     };
     ndaGroups.set(group, () => {
