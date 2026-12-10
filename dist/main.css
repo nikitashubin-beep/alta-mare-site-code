@@ -788,7 +788,8 @@ html:not(.is-preload, .is-cover) [data-popup].is-open [data-am-popup-toolbar-edg
   );
 }
 
-.section_home-numbers[data-numbers][data-am-numbers-covered] [data-numbers-band]::before {
+.section_home-numbers[data-numbers][data-am-numbers-covered] [data-numbers-band]::before,
+.section_home-numbers[data-numbers][data-am-numbers-covered] > [data-numbers-band] > .am-pilot-number-grid {
   opacity: 0;
 }
 
