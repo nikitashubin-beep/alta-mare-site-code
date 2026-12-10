@@ -855,6 +855,7 @@ s.card.style.clipPath||t.set(s.card,{clipPath:ae(0)}),u.to(s.card,{y:s.from,scal
     const targets = chars.map(() => 100);
     const revealDistance = 1 - parseFloat(re.enterEnd) / 100;
     let geometry;
+    let previousPass = 0;
     let ticking = false;
 
     const paint = () => {
@@ -882,6 +883,8 @@ s.card.style.clipPath||t.set(s.card,{clipPath:ae(0)}),u.to(s.card,{y:s.from,scal
       const scroll = progress * totalScroll;
       const pass = clamp(scroll / passHeight);
       const entry = clamp(scroll / revealHeight);
+      const jumpedToEnd = pass === 1 && previousPass < .9;
+      previousPass = pass;
       // Keep the preview's opening pace and complete the finite name while it is still visible.
       const phase = clamp((pass - .45) / .55);
       const settle = phase * phase * (3 - 2 * phase);
@@ -894,7 +897,7 @@ s.card.style.clipPath||t.set(s.card,{clipPath:ae(0)}),u.to(s.card,{y:s.from,scal
       mids.forEach((mid, index) => {
         targets[index] = pass === 1 ? 0
           : 100 * (1 - ease(clamp((sweep - mid) / revealWidth)));
-        if (pass === 1 && current[index] !== 0) {
+        if (jumpedToEnd && current[index] !== 0) {
           current[index] = 0;
           setY[index](0);
         }
@@ -919,7 +922,10 @@ s.card.style.clipPath||t.set(s.card,{clipPath:ae(0)}),u.to(s.card,{y:s.from,scal
         const rect = char.getBoundingClientRect();
         return rect.left - wordBounds.left + rect.width / 2;
       });
-      const overhang = Math.max(0, wordBounds.width - width);
+      const lineOverflow = Math.max(0, wordBounds.width - width);
+      const tracking = parseFloat(getComputedStyle(wordmark).letterSpacing) || 0;
+      // Negative tracking reduces the ending advance without shrinking the glyph ink.
+      const overhang = lineOverflow ? lineOverflow + Math.max(0, -tracking / 2) : 0;
       const travel = Math.max(0, Math.min(width * .03, (width - wordBounds.width) / 2 - 12));
       const totalScroll = distance;
       const passHeight = Math.min(viewport, totalScroll - viewport);
