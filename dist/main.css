@@ -148,11 +148,6 @@ body .section_journal-hero {
     background-color: var(--_am-pilot---bg--orange, #f95f00);
   }
 
-  html:has([data-adaptive-menu][data-ui-open]:not([hidden])),
-  body:has([data-adaptive-menu][data-ui-open]:not([hidden])) {
-    background-color: var(--_am-pilot---bg--orange, #f95f00) !important;
-  }
-
   [data-adaptive-menu] > .am-menu-panel {
     --am-menu-gutter: 16px;
     --am-menu-top-inset: 20px;
@@ -717,7 +712,18 @@ html:not(.is-preload, .is-cover) [data-popup].is-open [data-am-popup-toolbar-edg
 }
 
 [data-am-menu-toolbar-edge] {
-  background-color: var(--_am-pilot---bg--orange, #f95f00);
+  background-color: color-mix(in srgb, var(--am-menu-edge-base, #fff4de),
+    var(--_am-pilot---bg--orange, #f95f00) calc(100% * var(--am-menu-edge-alpha, 1)));
+  /* Keep the sample opaque and vary its invisible geometry to refresh Safari tint. */
+  scale: 1 calc(1 + .2 * (1 - var(--am-menu-edge-alpha, 1)));
+}
+
+[data-am-menu-toolbar-edge="top"] {
+  transform-origin: top center;
+}
+
+[data-am-menu-toolbar-edge="bottom"] {
+  transform-origin: bottom center;
 }
 
 [data-am-popup-toolbar-edge] {
