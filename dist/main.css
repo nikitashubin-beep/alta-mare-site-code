@@ -11,7 +11,7 @@ form[data-am-enquiry] input.am-form-input[name="phone"]:focus:placeholder-shown[
   opacity: 1;
 }
 
-.section_home-numbers > [data-numbers-band]:has(+ [data-numbers-tail]) > [data-numbers-fill] {
+.section_home-numbers > [data-numbers-band] > [data-numbers-fill] {
   inset-block-end: -1px;
 }
 
@@ -743,33 +743,41 @@ html:not(.is-preload, .is-cover) [data-popup].is-open [data-am-popup-toolbar-edg
   inset-block-end: 0;
 }
 
-.section_home-numbers[data-numbers] .am-numbers-wordmark-mask[data-marquee-mask] {
-  --am-numbers-wordmark-size: min(20vw, 50svh);
-  --am-numbers-wordmark-top: clamp(16px, 4vw - 15px, min(72px, 8svh));
-  --am-numbers-wordmark-fade-start: calc(var(--am-numbers-wordmark-top) + .4 * var(--am-numbers-wordmark-size));
-  --am-numbers-wordmark-fade-depth: calc(.32 * var(--am-numbers-wordmark-size));
-  mask-image: linear-gradient(#000 var(--am-numbers-wordmark-fade-start),
-    rgb(0 0 0 / .7) calc(var(--am-numbers-wordmark-fade-start) + var(--am-numbers-wordmark-fade-depth)),
-    transparent) !important;
-}
-
-.section_home-numbers[data-numbers] .am-numbers-wordmark-mask[data-marquee-mask][data-am-scroll-layer] {
-  mask-image: none !important;
-}
-
-.section_home-numbers[data-numbers] .am-numbers-wordmark-mask[data-marquee-mask][data-am-scroll-layer]::after {
-  inset-block-start: var(--am-numbers-wordmark-fade-start);
-  background-image: linear-gradient(transparent, rgb(255 244 222 / .3) var(--am-numbers-wordmark-fade-depth), #fff4de);
-}
-
 .section_home-numbers[data-numbers] [data-numbers-wordmark][data-marquee] {
   position: relative;
-  inset-block-start: var(--am-numbers-wordmark-top);
+  inset-block-start: clamp(16px, 4vw - 15px, min(72px, 8svh));
   margin-inline: auto;
-  font-size: var(--am-numbers-wordmark-size);
+  font-size: 660px;
   line-height: .85;
   text-box-trim: trim-both;
   text-box-edge: cap alphabetic;
+}
+
+/* Keep the restored fade behind the actual heading and caption. */
+.section_home-numbers[data-numbers] > .am-pilot-numbers-intro {
+  position: relative;
+  z-index: 1;
+}
+
+@media (width < 768px) {
+  .section_home-numbers[data-numbers] [data-numbers-wordmark][data-marquee] {
+    font-size: 240px;
+  }
+}
+
+@media (768px <= width < 1280px) {
+  .section_home-numbers[data-numbers] [data-numbers-wordmark][data-marquee] {
+    font-size: 480px;
+  }
+
+  .section_home-numbers[data-numbers] .am-numbers-wordmark-mask[data-marquee-mask] {
+    block-size: 480px;
+    mask-image: linear-gradient(#000 160px, transparent 480px);
+  }
+
+  .section_home-numbers[data-numbers] .am-numbers-wordmark-mask[data-marquee-mask]::after {
+    display: none;
+  }
 }
 
 .section_home-numbers[data-numbers][data-am-numbers-covered] {
