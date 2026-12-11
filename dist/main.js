@@ -966,15 +966,18 @@ s.card.style.clipPath||t.set(s.card,{clipPath:ae(0)}),u.to(s.card,{y:s.from,scal
     const render = progress => {
       if (!geometry) return;
       if (conditions.compact) {
-        const { viewportWidth, totalScroll, clientTravel, baseLeft, maskOffset, revealHeight, mids } = geometry;
-        const x = -clientTravel * progress;
+        const {
+          viewportWidth, totalScroll, referenceTravel, glyphScale, baseLeft, maskOffset, revealHeight, mids,
+        } = geometry;
+        const referenceX = -referenceTravel * progress;
         const entry = clamp((progress * totalScroll - maskOffset) / revealHeight);
-        const wordLeft = baseLeft + x + (1 - entry) * viewportWidth;
-        const sweep = viewportWidth * (1 - re.fullAt);
+        const front = viewportWidth * entry - (baseLeft + referenceX);
+        const revealWidth = viewportWidth * (1 - re.fullAt);
         mids.forEach((mid, index) => {
-          targets[index] = 100 * (1 - ease(clamp((viewportWidth - (wordLeft + mid)) / sweep)));
+          targets[index] = 100 * (1 - ease(clamp((front - mid / glyphScale) / revealWidth)));
         });
-        setX(x);
+        // Keep the larger painted glyph under the same reveal front as its preview-sized counterpart.
+        setX(referenceX - (glyphScale - 1) * Math.max(0, front));
       } else {
         const {
           travel, overhang, totalScroll, passHeight, revealHeight,
@@ -1025,10 +1028,13 @@ s.card.style.clipPath||t.set(s.card,{clipPath:ae(0)}),u.to(s.card,{y:s.from,scal
       const baseLeft = wordBounds.left - gsap.getProperty(wordmark, 'x');
       const revealHeight = viewport * revealDistance;
       if (conditions.compact) {
+        // The fluid preview's full line measures 3.86 viewport widths.
+        const referenceWidth = 3.86 * viewportWidth;
         geometry = {
           viewportWidth,
           totalScroll: distance,
-          clientTravel: Math.max(0, wordmark.scrollWidth - viewportWidth) * re.travel,
+          referenceTravel: (referenceWidth - viewportWidth) * re.travel,
+          glyphScale: wordmark.scrollWidth / referenceWidth,
           baseLeft,
           maskOffset: bounds.top - section.getBoundingClientRect().top,
           revealHeight,
