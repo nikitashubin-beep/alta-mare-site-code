@@ -796,3 +796,17 @@ html:not(.is-preload, .is-cover) [data-popup].is-open [data-am-popup-toolbar-edg
   /* Paint the existing orange overlap above the Numbers section's clipped edge. */
   isolation: isolate;
 }
+
+[data-drag].am-whom-track:not(.is-drag) {
+  scroll-snap-type: x mandatory;
+}
+
+.am-whom-track > .am-whom-card {
+  scroll-snap-stop: always;
+}
+
+.am-whom-track[data-am-whom-tail]::after {
+  content: '';
+  flex: 0 0 var(--am-whom-tail-size);
+  margin-inline-start: calc(-1 * var(--am-whom-tail-gap));
+}
