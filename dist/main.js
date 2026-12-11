@@ -776,7 +776,7 @@ function ke(e=document){prepareEnquiryWhatsAppButtons(e);if(!$())return;let t=wi
         restMinWidth = parseFloat(style.minWidth) || 0;
       }
       const grow = active && !reduce ? Ye.grow * parseFloat(getComputedStyle(j).fontSize) : 0;
-      const options = { duration: reduce ? 0 : q.hoverBtn, ease: "sine.inOut", overwrite: "auto" };
+      const options = { duration: reduce ? 0 : q.hoverBtn, ease: "am-soft", overwrite: "auto" };
       if (active && r && !fillInitialized) {
         fillInitialized = true;
         t.set(r, { y: 0, yPercent: 100 });
