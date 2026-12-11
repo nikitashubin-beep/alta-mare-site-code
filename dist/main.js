@@ -819,8 +819,65 @@ function ta(){let e=window.gsap,t=matchMedia("(min-width: "+R.minWidth+"px)");O(
         a.classList.remove("is-drag");
         return;
       }
-      g(a.classList.contains("am-whom-track")?a.scrollLeft:a.scrollLeft-d*ie.flickMs)}};a.addEventListener("pointerup",A),a.addEventListener("pointercancel",A),a.addEventListener("lostpointercapture",A),a.addEventListener("pointerleave",p=>{n||A(p)}),a.addEventListener("click",p=>{p.detail&&o>ie.clickGuard&&(p.preventDefault(),p.stopPropagation()),o=0},!0),a.addEventListener("dragstart",p=>p.preventDefault()),a.addEventListener("wheel",p=>{if(p.ctrlKey)return;
+      g(a.classList.contains("am-whom-track")?a.scrollLeft:a.scrollLeft-d*ie.flickMs)}};a.addEventListener("pointerup",A),a.addEventListener("pointercancel",A),a.addEventListener("lostpointercapture",A),a.addEventListener("pointerleave",p=>{n||A(p)}),a.addEventListener("click",p=>{p.detail&&o>ie.clickGuard&&(p.preventDefault(),p.stopPropagation()),o=0},!0),a.addEventListener("dragstart",p=>p.preventDefault());
+    const macSafariForWhom = a.classList.contains("am-whom-track") &&
+      navigator.vendor === "Apple Computer, Inc." && navigator.maxTouchPoints === 0 &&
+      /Macintosh.*Version\/[\d.]+.*Safari\//.test(navigator.userAgent);
+    const trackpadIdle = 150;
+    let trackpadLastEvent = -Infinity;
+    let trackpadTarget = null;
+
+    const handleSafariTrackpad = event => {
+      const x = Math.abs(event.deltaX);
+      const y = Math.abs(event.deltaY);
+      const locked = event.timeStamp - trackpadLastEvent <= trackpadIdle;
+      // Recognizable vertical input can still be handed to the page during a horizontal tail.
+      if (locked ? y >= 12 && y > 2 * x : x <= y || !T()) return false;
+      event.preventDefault();
+      event.stopPropagation();
+      if (locked) {
+        trackpadLastEvent = event.timeStamp;
+        return true;
+      }
+      if (x < 1) return true;
+      trackpadLastEvent = event.timeStamp;
+
+      const stops = w();
+      const position = trackpadTarget ?? a.scrollLeft;
+      const current = stops.reduce((best, stop, index) =>
+        Math.abs(stop - position) < Math.abs(stops[best] - position) ? index : best, 0);
+      const next = Math.max(0, Math.min(stops.length - 1, current + Math.sign(event.deltaX)));
+      if (next === current) return true;
+
+      C();
+      a.classList.remove("is-drag");
+      const snap = a.style.scrollSnapType;
+      a.style.scrollSnapType = "none";
+      trackpadTarget = stops[next];
+      const restoreSnap = () => {
+        a.style.scrollSnapType = snap;
+        trackpadTarget = null;
+        l = null;
+      };
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        a.scrollLeft = trackpadTarget;
+        restoreSnap();
+      } else {
+        l = e.to(a, {
+          scrollLeft: trackpadTarget,
+          duration: .36,
+          ease: "am-soft",
+          overwrite: "auto",
+          onComplete: restoreSnap,
+          onInterrupt: restoreSnap,
+        });
+      }
+      return true;
+    };
+
+    a.addEventListener("wheel",p=>{if(p.ctrlKey)return;
     if (a.classList.contains("am-whom-track")) {
+      if (macSafariForWhom && !p.shiftKey && !p.metaKey && !p.altKey && handleSafariTrackpad(p)) return;
       if (!T()) return;
       if (p.shiftKey && Math.abs(p.deltaY) > Math.abs(p.deltaX)) {
         p.preventDefault();
