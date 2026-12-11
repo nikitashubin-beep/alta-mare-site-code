@@ -813,96 +813,175 @@ function installForWhomSnap() {
   resize.observe(track);
   resize.observe(lastCard);
 }
-function ta(){let e=window.gsap,t=matchMedia("(min-width: "+R.minWidth+"px)");O("[data-drag]").forEach(a=>{if(a._amDrag)return;a._amDrag=!0;let r=null,n=!1,o=0,i=0,s=0,c=0,u=0,d=0,l=null,v=null,E=0,x=a.hasAttribute("data-scene-track"),T=()=>!(x&&t.matches)&&a.scrollWidth>a.clientWidth+1,w=()=>{let p=Array.prototype.slice.call(a.children),P=a.scrollWidth-a.clientWidth;return p.map(f=>Math.max(0,Math.min(P,f.offsetLeft-p[0].offsetLeft)))},C=()=>{l&&(l.kill(),l=null)},g=p=>{let P=w(),f=P.length?P.reduce((L,h)=>Math.abs(h-p)<Math.abs(L-p)?h:L):0;l=e.to(a,{scrollLeft:f,duration:ie.settle,ease:"am-soft",overwrite:!0,onComplete:()=>{l=null,a.classList.remove("is-drag")}})};a.addEventListener("pointerdown",p=>{if(!(r!==null||!p.isPrimary||!T())){if(p.pointerType!=="mouse"){C(),o=0,a.classList.remove("is-drag");return}p.button===0&&(p.preventDefault(),trackpadTarget!==null&&a.classList.add("is-drag"),C(),r=p.pointerId,n=!1,o=0,i=c=p.clientX,s=a.scrollLeft,u=performance.now(),d=0)}}),a.addEventListener("pointermove",p=>{if(r!==p.pointerId)return;let P=performance.now(),f=Math.max(1,P-u);if(d=d*.6+(p.clientX-c)/f*.4,c=p.clientX,u=P,o=Math.max(o,Math.abs(p.clientX-i)),!n){if(o<=ie.clickGuard)return;n=!0;try{a.setPointerCapture(p.pointerId)}catch{}a.classList.add("is-drag")}a.scrollLeft=s-(p.clientX-i)});let A=p=>{if(r===p.pointerId){if(r=null,!n){a.classList.remove("is-drag");return}n=!1;
-      // The detail gallery is a free-scrolling strip; other carousels still snap.
-      if(a.hasAttribute("data-am-project-gallery")){
-        a.classList.remove("is-drag");
-        return;
-      }
-      g(a.classList.contains("am-whom-track")?a.scrollLeft:a.scrollLeft-d*ie.flickMs)}};a.addEventListener("pointerup",A),a.addEventListener("pointercancel",A),a.addEventListener("lostpointercapture",A),a.addEventListener("pointerleave",p=>{n||A(p)}),a.addEventListener("click",p=>{p.detail&&o>ie.clickGuard&&(p.preventDefault(),p.stopPropagation()),o=0},!0),a.addEventListener("dragstart",p=>p.preventDefault());
-    const macSafariForWhom = a.classList.contains("am-whom-track") &&
-      navigator.vendor === "Apple Computer, Inc." && navigator.maxTouchPoints === 0 &&
-      /Macintosh.*Version\/[\d.]+.*Safari\//.test(navigator.userAgent);
-    const trackpadIdle = 150;
-    let trackpadLastEvent = -Infinity;
-    let trackpadTarget = null;
-
-    const handleSafariTrackpad = event => {
-      const x = Math.abs(event.deltaX);
-      const y = Math.abs(event.deltaY);
-      const locked = event.timeStamp - trackpadLastEvent <= trackpadIdle;
-      // Recognizable vertical input can still be handed to the page during a horizontal tail.
-      if (locked ? y >= 12 && y > 2 * x : x <= y || !T()) return false;
-      event.preventDefault();
-      event.stopPropagation();
-      if (locked) {
-        trackpadLastEvent = event.timeStamp;
-        return true;
-      }
-      if (x < 1) return true;
-      trackpadLastEvent = event.timeStamp;
-
-      const stops = w();
-      const position = trackpadTarget ?? a.scrollLeft;
-      const current = stops.reduce((best, stop, index) =>
-        Math.abs(stop - position) < Math.abs(stops[best] - position) ? index : best, 0);
-      const next = Math.max(0, Math.min(stops.length - 1, current + Math.sign(event.deltaX)));
-      if (next === current) return true;
-
-      C();
-      a.classList.remove("is-drag");
-      const snap = a.style.scrollSnapType;
-      a.style.scrollSnapType = "none";
-      trackpadTarget = stops[next];
-      const restoreSnap = () => {
-        a.style.scrollSnapType = snap;
-        trackpadTarget = null;
-        l = null;
-      };
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        a.scrollLeft = trackpadTarget;
-        restoreSnap();
-      } else {
-        l = e.to(a, {
-          scrollLeft: trackpadTarget,
-          duration: .36,
-          ease: "am-soft",
-          overwrite: "auto",
-          onComplete: restoreSnap,
-          onInterrupt: restoreSnap,
-        });
-      }
-      return true;
-    };
-
-    a.addEventListener("wheel",p=>{if(p.ctrlKey)return;
-    if (a.classList.contains("am-whom-track")) {
-      if (macSafariForWhom && r === null && !p.shiftKey && !p.metaKey && !p.altKey && handleSafariTrackpad(p)) return;
-      if (!T()) return;
-      if (p.shiftKey && Math.abs(p.deltaY) > Math.abs(p.deltaX)) {
-        p.preventDefault();
-        p.stopPropagation();
-        const direction = Math.sign(p.deltaY);
-        const continued = p.timeStamp - E <= ie.wheelGap && v === direction;
-        E = p.timeStamp;
-        v = direction;
-        if (continued) return;
-
-        const stops = w();
-        const position = a.scrollLeft;
-        const current = stops.reduce((best, stop, index) =>
-          Math.abs(stop - position) < Math.abs(stops[best] - position) ? index : best, 0);
-        const next = Math.max(0, Math.min(stops.length - 1, current + direction));
-        const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
-        a.scrollTo({ left: stops[next], behavior });
-        return;
-      }
-
-      // Keep native horizontal wheel scrolling and let Lenis handle vertical gestures.
-      if (Math.abs(p.deltaX) > Math.abs(p.deltaY)) p.stopPropagation();
+function installSharedRailSnap(track, isHorizontal) {
+  const updateTail = () => {
+    const cards = [...track.children].filter(card => !card.hidden && card.offsetWidth);
+    const lastCard = cards.at(-1);
+    const horizontal = isHorizontal() && cards.length > 1 && lastCard.offsetLeft !== cards[0].offsetLeft;
+    track.toggleAttribute("data-am-shared-rail", horizontal);
+    if (!horizontal) {
+      track.removeAttribute("data-am-rail-tail");
       return;
     }
-    let P=performance.now();if(P-E>ie.wheelGap&&(v=Math.abs(p.deltaX)>Math.abs(p.deltaY)?"x":"y"),E=P,v!=="x"||!T())return;p.preventDefault(),p.stopPropagation(),C(),a.classList.remove("is-drag");let f=p.deltaMode===1?16:p.deltaMode===2?a.clientWidth:1;a.scrollLeft+=p.deltaX*f},{passive:!1})})}var aa=()=>window.gsap,ae=e=>{let t=N.clipFrom;return`inset(${t.top*e}% ${t.right*e}% ${t.bottom*e}% ${t.left*e}%)`},na='a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    const style = getComputedStyle(track);
+    const start = parseFloat(style.scrollPaddingInlineStart) || parseFloat(style.paddingInlineStart) || 0;
+    const end = parseFloat(style.paddingInlineEnd) || 0;
+    const missing = Math.ceil(track.clientWidth - start - lastCard.offsetWidth - end);
+    track.style.setProperty("--am-rail-tail-size", Math.max(0, missing) + "px");
+    track.style.setProperty("--am-rail-tail-gap", style.columnGap);
+    track.toggleAttribute("data-am-rail-tail", missing > 0);
+  };
+  if ("ResizeObserver" in window) {
+    const resize = new ResizeObserver(updateTail);
+    resize.observe(track);
+    for (const card of track.children) resize.observe(card);
+  }
+  new MutationObserver(updateTail).observe(track, { subtree: true, attributes: true, attributeFilter: ["hidden"] });
+  window.addEventListener("resize", updateTail, { passive: true });
+  updateTail();
+}
+
+function ta() {
+  const gsap = window.gsap;
+  const wide = matchMedia("(min-width: " + R.minWidth + "px)");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const macSafari = navigator.vendor === "Apple Computer, Inc." && navigator.maxTouchPoints === 0 &&
+    /Macintosh.*Version\/[\d.]+.*Safari\//.test(navigator.userAgent);
+  const style = document.createElement("style");
+  style.textContent = `
+    html body [data-drag][data-am-shared-rail]:not(.is-drag) { scroll-snap-type:x mandatory }
+    [data-am-shared-rail] > :not([hidden]) { scroll-snap-align:start;scroll-snap-stop:always }
+    [data-am-shared-rail][data-am-rail-tail]::after {
+      content:"";flex:0 0 var(--am-rail-tail-size);
+      margin-inline-start:calc(-1 * var(--am-rail-tail-gap));
+    }
+  `;
+  document.head.append(style);
+
+  for (const track of O("[data-drag]")) {
+    if (track._amDrag) continue;
+    track._amDrag = true;
+    const isHorizontal = () => !(track.hasAttribute("data-scene-track") && wide.matches);
+    const canScroll = () => isHorizontal() && track.scrollWidth > track.clientWidth + 1;
+    if (!track.classList.contains("am-whom-track")) installSharedRailSnap(track, isHorizontal);
+    let pointer = null, dragging = false, distance = 0, startX = 0, startScroll = 0;
+    let animation, target = null;
+    let lastWheel = -Infinity, lastShift = -Infinity, shiftDirection = 0;
+
+    function stops() {
+      const cards = [...track.children].filter(card => !card.hidden && card.offsetWidth);
+      if (!cards.length) return [0];
+      const first = cards[0].offsetLeft;
+      const end = track.scrollWidth - track.clientWidth;
+      return [...new Set(cards.map(card => Math.max(0, Math.min(end, card.offsetLeft - first))))];
+    }
+    const nearest = (points, position) => points.reduce((best, point, index) =>
+      Math.abs(point - position) < Math.abs(points[best] - position) ? index : best, 0);
+    const cancel = () => animation?.kill();
+    const settle = (left, duration) => {
+      cancel();
+      const snap = track.style.scrollSnapType;
+      track.style.scrollSnapType = "none";
+      target = left;
+      const finish = () => {
+        track.style.scrollSnapType = snap;
+        target = null;
+        animation = null;
+      };
+      if (reduced.matches || Math.abs(track.scrollLeft - left) < 1) {
+        track.scrollLeft = left;
+        finish();
+      } else {
+        animation = gsap.to(track, { scrollLeft: left, duration, ease: "am-soft",
+          overwrite: true, onComplete: finish, onInterrupt: finish });
+      }
+    };
+    const step = direction => {
+      const points = stops();
+      const current = nearest(points, target ?? track.scrollLeft);
+      const next = Math.max(0, Math.min(points.length - 1, current + direction));
+      if (next !== current) settle(points[next], .36);
+    };
+
+    track.addEventListener("pointerdown", event => {
+      if (pointer !== null || !event.isPrimary || !canScroll()) return;
+      if (event.pointerType !== "mouse") {
+        cancel();
+        distance = 0;
+        track.classList.remove("is-drag");
+        return;
+      }
+      if (event.button !== 0) return;
+      event.preventDefault();
+      if (target !== null) track.classList.add("is-drag");
+      cancel();
+      pointer = event.pointerId;
+      dragging = false;
+      distance = 0;
+      startX = event.clientX;
+      startScroll = track.scrollLeft;
+    });
+    track.addEventListener("pointermove", event => {
+      if (pointer !== event.pointerId) return;
+      const delta = event.clientX - startX;
+      distance = Math.max(distance, Math.abs(delta));
+      if (!dragging) {
+        if (distance <= ie.clickGuard) return;
+        dragging = true;
+        try { track.setPointerCapture(event.pointerId); } catch {}
+        track.classList.add("is-drag");
+      }
+      track.scrollLeft = startScroll - delta;
+    });
+    const release = event => {
+      if (pointer !== event.pointerId) return;
+      pointer = null;
+      if (dragging) {
+        const points = stops();
+        settle(points[nearest(points, track.scrollLeft)], ie.settle);
+      }
+      dragging = false;
+      track.classList.remove("is-drag");
+    };
+    for (const event of ["pointerup", "pointercancel", "lostpointercapture"]) track.addEventListener(event, release);
+    track.addEventListener("pointerleave", event => { if (!dragging) release(event); });
+    track.addEventListener("click", event => {
+      if (event.detail && distance > ie.clickGuard) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      distance = 0;
+    }, true);
+    track.addEventListener("dragstart", event => { if (isHorizontal()) event.preventDefault(); });
+
+    track.addEventListener("wheel", event => {
+      if (event.ctrlKey || event.metaKey || event.altKey || !canScroll() || pointer !== null) return;
+      const x = Math.abs(event.deltaX), y = Math.abs(event.deltaY);
+      if (event.shiftKey && y > x) {
+        event.preventDefault();
+        event.stopPropagation();
+        const direction = Math.sign(event.deltaY);
+        const continued = event.timeStamp - lastShift <= ie.wheelGap && direction === shiftDirection;
+        lastShift = event.timeStamp;
+        shiftDirection = direction;
+        if (!continued) step(direction);
+        return;
+      }
+      if (macSafari && !event.shiftKey) {
+        const locked = event.timeStamp - lastWheel <= 150;
+        if (locked ? y >= 12 && y > 2 * x : x <= y) return;
+        event.preventDefault();
+        event.stopPropagation();
+        if (locked || x >= 1) lastWheel = event.timeStamp;
+        if (!locked && x >= 1) step(Math.sign(event.deltaX));
+        return;
+      }
+      // The browser handles horizontal touch/wheel momentum and the page handles vertical scrolling.
+      if (x > y) event.stopPropagation();
+    }, { passive: false });
+  }
+}
+var aa=()=>window.gsap,ae=e=>{let t=N.clipFrom;return`inset(${t.top*e}% ${t.right*e}% ${t.bottom*e}% ${t.left*e}%)`},na='a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 const safariPopupStrength = '--am-safari-popup-strength';
 
 function popupBackdropFrame(layer, progress) {
