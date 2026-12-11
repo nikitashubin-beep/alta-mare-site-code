@@ -57,7 +57,7 @@ form[data-am-enquiry=inline] [data-am-field-row] input.am-form-input[name=phone]
 .section_journal-list .am-journal-group > .am-journal-more.am-ui-button {
   --am-journal-more-fill: var(--_am-pilot---bg--taupe, #e5dcc8);
   --am-journal-more-ink: var(--_am-pilot---text--on-light--primary, #020838);
-  --am-journal-more-transition: .5s cubic-bezier(.16, 1, .3, 1);
+  --am-journal-more-transition: .5s cubic-bezier(.17, .84, .44, 1);
 }
 
 .section_journal-list .am-journal-group > .am-journal-more.am-ui-button::before {
