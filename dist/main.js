@@ -866,7 +866,7 @@ function ta() {
     if (!track.classList.contains("am-whom-track")) installSharedRailSnap(track, isHorizontal);
     let pointer = null, dragging = false, distance = 0, startX = 0, startScroll = 0;
     let animation, target = null;
-    let lastWheel = -Infinity, lastShift = -Infinity, shiftDirection = 0;
+    let lastShift = -Infinity, shiftDirection = 0;
 
     function stops() {
       const cards = [...track.children].filter(card => !card.hidden && card.offsetWidth);
@@ -954,8 +954,52 @@ function ta() {
     }, true);
     track.addEventListener("dragstart", event => { if (isHorizontal()) event.preventDefault(); });
 
+    let trackpadGesture;
+    const handleSafariTrackpad = event => {
+      const { timeStamp: now, deltaX, deltaY } = event;
+      const x = Math.abs(deltaX), y = Math.abs(deltaY);
+      const previous = trackpadGesture;
+      const locked = previous && now - previous.last <= 150;
+      if (locked && !isHorizontal()) {
+        trackpadGesture = undefined;
+        return;
+      }
+      if (locked ? y >= 12 && y > 2 * x : x <= y || !canScroll()) return;
+
+      event.preventDefault();
+      event.stopPropagation();
+      if (locked) previous.last = now;
+      if (x <= y || x < 1) return;
+
+      const direction = Math.sign(deltaX);
+      if (locked) {
+        const reversed = direction !== previous.direction;
+        // A small sign change or a small rebound can still be part of the momentum tail.
+        const decisiveReverse = reversed && x >= Math.max(8, Math.min(18, previous.peak * .08),
+          Math.min(48, previous.magnitude * .4));
+        const renewedSwipe = !reversed && now - previous.start >= 45 && x >= Math.max(8,
+          Math.min(24, previous.peak * .12), previous.trough * 2.1, previous.magnitude * 1.4);
+        if (!decisiveReverse && !renewedSwipe) {
+          if (!reversed) {
+            if (x < previous.magnitude && x <= previous.peak * .4) previous.trough = Math.min(previous.trough, x);
+            previous.peak = Math.max(previous.peak, x);
+            previous.magnitude = x;
+          }
+          return;
+        }
+      }
+
+      trackpadGesture = { direction, start: now, last: now, peak: x, magnitude: x, trough: Infinity };
+      step(direction);
+    };
+
     track.addEventListener("wheel", event => {
-      if (event.ctrlKey || event.metaKey || event.altKey || !canScroll() || pointer !== null) return;
+      if (event.ctrlKey || event.metaKey || event.altKey || pointer !== null) return;
+      if (macSafari && !event.shiftKey) {
+        handleSafariTrackpad(event);
+        return;
+      }
+      if (!canScroll()) return;
       const x = Math.abs(event.deltaX), y = Math.abs(event.deltaY);
       if (event.shiftKey && y > x) {
         event.preventDefault();
@@ -965,15 +1009,6 @@ function ta() {
         lastShift = event.timeStamp;
         shiftDirection = direction;
         if (!continued) step(direction);
-        return;
-      }
-      if (macSafari && !event.shiftKey) {
-        const locked = event.timeStamp - lastWheel <= 150;
-        if (locked ? y >= 12 && y > 2 * x : x <= y) return;
-        event.preventDefault();
-        event.stopPropagation();
-        if (locked || x >= 1) lastWheel = event.timeStamp;
-        if (!locked && x >= 1) step(Math.sign(event.deltaX));
         return;
       }
       // The browser handles horizontal touch/wheel momentum and the page handles vertical scrolling.
