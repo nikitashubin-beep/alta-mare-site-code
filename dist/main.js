@@ -813,7 +813,7 @@ function installForWhomSnap() {
   resize.observe(track);
   resize.observe(lastCard);
 }
-function ta(){let e=window.gsap,t=matchMedia("(min-width: "+R.minWidth+"px)");O("[data-drag]").forEach(a=>{if(a._amDrag)return;a._amDrag=!0;let r=null,n=!1,o=0,i=0,s=0,c=0,u=0,d=0,l=null,v=null,E=0,x=a.hasAttribute("data-scene-track"),T=()=>!(x&&t.matches)&&a.scrollWidth>a.clientWidth+1,w=()=>{let p=Array.prototype.slice.call(a.children),P=a.scrollWidth-a.clientWidth;return p.map(f=>Math.max(0,Math.min(P,f.offsetLeft-p[0].offsetLeft)))},C=()=>{l&&(l.kill(),l=null)},g=p=>{let P=w(),f=P.length?P.reduce((L,h)=>Math.abs(h-p)<Math.abs(L-p)?h:L):0;l=e.to(a,{scrollLeft:f,duration:ie.settle,ease:"am-soft",overwrite:!0,onComplete:()=>{l=null,a.classList.remove("is-drag")}})};a.addEventListener("pointerdown",p=>{if(!(r!==null||!p.isPrimary||!T())){if(p.pointerType!=="mouse"){C(),o=0,a.classList.remove("is-drag");return}p.button===0&&(p.preventDefault(),C(),r=p.pointerId,n=!1,o=0,i=c=p.clientX,s=a.scrollLeft,u=performance.now(),d=0)}}),a.addEventListener("pointermove",p=>{if(r!==p.pointerId)return;let P=performance.now(),f=Math.max(1,P-u);if(d=d*.6+(p.clientX-c)/f*.4,c=p.clientX,u=P,o=Math.max(o,Math.abs(p.clientX-i)),!n){if(o<=ie.clickGuard)return;n=!0;try{a.setPointerCapture(p.pointerId)}catch{}a.classList.add("is-drag")}a.scrollLeft=s-(p.clientX-i)});let A=p=>{if(r===p.pointerId){if(r=null,!n){a.classList.remove("is-drag");return}n=!1;
+function ta(){let e=window.gsap,t=matchMedia("(min-width: "+R.minWidth+"px)");O("[data-drag]").forEach(a=>{if(a._amDrag)return;a._amDrag=!0;let r=null,n=!1,o=0,i=0,s=0,c=0,u=0,d=0,l=null,v=null,E=0,x=a.hasAttribute("data-scene-track"),T=()=>!(x&&t.matches)&&a.scrollWidth>a.clientWidth+1,w=()=>{let p=Array.prototype.slice.call(a.children),P=a.scrollWidth-a.clientWidth;return p.map(f=>Math.max(0,Math.min(P,f.offsetLeft-p[0].offsetLeft)))},C=()=>{l&&(l.kill(),l=null)},g=p=>{let P=w(),f=P.length?P.reduce((L,h)=>Math.abs(h-p)<Math.abs(L-p)?h:L):0;l=e.to(a,{scrollLeft:f,duration:ie.settle,ease:"am-soft",overwrite:!0,onComplete:()=>{l=null,a.classList.remove("is-drag")}})};a.addEventListener("pointerdown",p=>{if(!(r!==null||!p.isPrimary||!T())){if(p.pointerType!=="mouse"){C(),o=0,a.classList.remove("is-drag");return}p.button===0&&(p.preventDefault(),trackpadTarget!==null&&a.classList.add("is-drag"),C(),r=p.pointerId,n=!1,o=0,i=c=p.clientX,s=a.scrollLeft,u=performance.now(),d=0)}}),a.addEventListener("pointermove",p=>{if(r!==p.pointerId)return;let P=performance.now(),f=Math.max(1,P-u);if(d=d*.6+(p.clientX-c)/f*.4,c=p.clientX,u=P,o=Math.max(o,Math.abs(p.clientX-i)),!n){if(o<=ie.clickGuard)return;n=!0;try{a.setPointerCapture(p.pointerId)}catch{}a.classList.add("is-drag")}a.scrollLeft=s-(p.clientX-i)});let A=p=>{if(r===p.pointerId){if(r=null,!n){a.classList.remove("is-drag");return}n=!1;
       // The detail gallery is a free-scrolling strip; other carousels still snap.
       if(a.hasAttribute("data-am-project-gallery")){
         a.classList.remove("is-drag");
@@ -877,7 +877,7 @@ function ta(){let e=window.gsap,t=matchMedia("(min-width: "+R.minWidth+"px)");O(
 
     a.addEventListener("wheel",p=>{if(p.ctrlKey)return;
     if (a.classList.contains("am-whom-track")) {
-      if (macSafariForWhom && !p.shiftKey && !p.metaKey && !p.altKey && handleSafariTrackpad(p)) return;
+      if (macSafariForWhom && r === null && !p.shiftKey && !p.metaKey && !p.altKey && handleSafariTrackpad(p)) return;
       if (!T()) return;
       if (p.shiftKey && Math.abs(p.deltaY) > Math.abs(p.deltaX)) {
         p.preventDefault();
