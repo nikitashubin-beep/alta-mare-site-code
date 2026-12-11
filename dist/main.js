@@ -978,27 +978,27 @@ s.card.style.clipPath||t.set(s.card,{clipPath:ae(0)}),u.to(s.card,{y:s.from,scal
       } else {
         const {
           travel, overhang, totalScroll, passHeight, revealHeight,
-          viewportWidth, baseLeft, mids, referenceRate, followThrough,
+          viewportWidth, baseLeft, maskOffset, mids, referenceRate, endRevealTravel,
         } = geometry;
         const scroll = progress * totalScroll;
         const pass = clamp(scroll / passHeight);
-        const entry = clamp(scroll / revealHeight);
-        // Keep the preview's opening pace and complete the finite name while it is still visible.
-        const phase = clamp((pass - .45) / .55);
+        const fromMask = scroll - maskOffset;
+        const entry = clamp(fromMask / revealHeight);
+        // Keep the preview's horizontal pace through mask entry, then settle the short line.
+        const phase = clamp((fromMask - revealHeight) / (passHeight - maskOffset - revealHeight));
         const settle = phase * phase * (3 - 2 * phase);
-        const referenceX = referenceRate * pass;
+        const referenceX = Math.min(overhang, referenceRate) * pass;
         const x = overhang
           ? -(referenceX + (overhang - referenceX) * settle)
           : travel * (1 - 2 * progress);
-        const sweep = viewportWidth * entry - (baseLeft + x) + followThrough * settle;
+
+        // Use the preview's moving viewport window independently of the visible line's end stop.
+        const openingTravel = Math.min(endRevealTravel, referenceRate * pass);
+        const revealTravel = openingTravel + (endRevealTravel - openingTravel) * settle;
+        const wordLeft = baseLeft - revealTravel + (1 - entry) * viewportWidth;
         const revealWidth = viewportWidth * (1 - re.fullAt);
         mids.forEach((mid, index) => {
-          targets[index] = pass === 1 ? 0
-            : 100 * (1 - ease(clamp((sweep - mid) / revealWidth)));
-          if (pass === 1 && current[index] !== 0) {
-            current[index] = 0;
-            setY[index](0);
-          }
+          targets[index] = 100 * (1 - ease(clamp((viewportWidth - (wordLeft + mid)) / revealWidth)));
         });
         setX(x);
       }
@@ -1040,15 +1040,16 @@ s.card.style.clipPath||t.set(s.card,{clipPath:ae(0)}),u.to(s.card,{y:s.from,scal
       const overhang = Math.max(0, wordBounds.width - width);
       const travel = Math.max(0, Math.min(width * .03, (width - wordBounds.width) / 2 - 12));
       const totalScroll = distance;
-      const passHeight = Math.min(viewport, totalScroll - viewport);
-      if (passHeight <= 0) return;
+      const maskOffset = bounds.top - section.getBoundingClientRect().top;
+      const passHeight = Math.min(maskOffset + viewport + bounds.height / 4, totalScroll);
+      if (passHeight <= maskOffset + revealHeight) return;
       // Client preview's source line measured 3.86 viewport widths across breakpoints.
-      const referenceRate = Math.min(overhang, (3.86 - 1) * viewportWidth * re.travel * passHeight / totalScroll);
-      const sweepAtFinish = viewportWidth * clamp(passHeight / revealHeight) - baseLeft + overhang;
-      const followThrough = Math.max(0, mids.at(-1) + viewportWidth * (1 - re.fullAt) - sweepAtFinish);
+      const referenceRate = (3.86 - 1) * viewportWidth * re.travel * passHeight / totalScroll;
+      const endEntry = clamp((passHeight - maskOffset) / revealHeight);
+      const endRevealTravel = Math.max(0, mids.at(-1) + viewportWidth * (1 - re.fullAt) - viewportWidth * endEntry + baseLeft);
       geometry = {
         travel, overhang, totalScroll, passHeight, revealHeight, viewportWidth,
-        baseLeft, mids, referenceRate, followThrough,
+        baseLeft, maskOffset, mids, referenceRate, endRevealTravel,
       };
       render(trigger.progress);
     };
