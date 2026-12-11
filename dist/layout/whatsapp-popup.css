@@ -5,7 +5,7 @@ a:is(.am-home-form-direct [data-home-form-messenger], .am-response-direct [data-
   --am-button-hover: var(--_am-pilot---bg--taupe, #e5dcc8);
   --am-button-hover-text: var(--am-button-text);
   --btn-hover-text: var(--am-button-text);
-  --am-whatsapp-transition: .5s cubic-bezier(.16, 1, .3, 1);
+  --am-whatsapp-transition: .5s cubic-bezier(.17, .84, .44, 1);
   position: relative;
   isolation: isolate;
   overflow: hidden;
