@@ -58,7 +58,7 @@
 
     @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
       html.am-desktop-hover [data-inner-form-direct] [data-inner-messenger-slot] a[data-home-form-messenger] {
-        transition: inline-size .5s cubic-bezier(.16, 1, .3, 1);
+        transition: inline-size .5s cubic-bezier(.17, .84, .44, 1);
       }
 
       html.am-desktop-hover [data-inner-form-direct] [data-inner-messenger-slot] a[data-home-form-messenger]:hover {
