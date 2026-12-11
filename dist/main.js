@@ -821,8 +821,28 @@ function ta(){let e=window.gsap,t=matchMedia("(min-width: "+R.minWidth+"px)");O(
       }
       g(a.classList.contains("am-whom-track")?a.scrollLeft:a.scrollLeft-d*ie.flickMs)}};a.addEventListener("pointerup",A),a.addEventListener("pointercancel",A),a.addEventListener("lostpointercapture",A),a.addEventListener("pointerleave",p=>{n||A(p)}),a.addEventListener("click",p=>{p.detail&&o>ie.clickGuard&&(p.preventDefault(),p.stopPropagation()),o=0},!0),a.addEventListener("dragstart",p=>p.preventDefault()),a.addEventListener("wheel",p=>{if(p.ctrlKey)return;
     if (a.classList.contains("am-whom-track")) {
+      if (!T()) return;
+      if (p.shiftKey && Math.abs(p.deltaY) > Math.abs(p.deltaX)) {
+        p.preventDefault();
+        p.stopPropagation();
+        const direction = Math.sign(p.deltaY);
+        const continued = p.timeStamp - E <= ie.wheelGap && v === direction;
+        E = p.timeStamp;
+        v = direction;
+        if (continued) return;
+
+        const stops = w();
+        const position = a.scrollLeft;
+        const current = stops.reduce((best, stop, index) =>
+          Math.abs(stop - position) < Math.abs(stops[best] - position) ? index : best, 0);
+        const next = Math.max(0, Math.min(stops.length - 1, current + direction));
+        const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+        a.scrollTo({ left: stops[next], behavior });
+        return;
+      }
+
       // Keep native horizontal wheel scrolling and let Lenis handle vertical gestures.
-      if (T() && Math.abs(p.deltaX) > Math.abs(p.deltaY)) p.stopPropagation();
+      if (Math.abs(p.deltaX) > Math.abs(p.deltaY)) p.stopPropagation();
       return;
     }
     let P=performance.now();if(P-E>ie.wheelGap&&(v=Math.abs(p.deltaX)>Math.abs(p.deltaY)?"x":"y"),E=P,v!=="x"||!T())return;p.preventDefault(),p.stopPropagation(),C(),a.classList.remove("is-drag");let f=p.deltaMode===1?16:p.deltaMode===2?a.clientWidth:1;a.scrollLeft+=p.deltaX*f},{passive:!1})})}var aa=()=>window.gsap,ae=e=>{let t=N.clipFrom;return`inset(${t.top*e}% ${t.right*e}% ${t.bottom*e}% ${t.left*e}%)`},na='a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
