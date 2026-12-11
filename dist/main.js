@@ -819,7 +819,7 @@ function ta(){let e=window.gsap,t=matchMedia("(min-width: "+R.minWidth+"px)");O(
         a.classList.remove("is-drag");
         return;
       }
-      g(a.scrollLeft-d*ie.flickMs)}};a.addEventListener("pointerup",A),a.addEventListener("pointercancel",A),a.addEventListener("lostpointercapture",A),a.addEventListener("pointerleave",p=>{n||A(p)}),a.addEventListener("click",p=>{p.detail&&o>ie.clickGuard&&(p.preventDefault(),p.stopPropagation()),o=0},!0),a.addEventListener("dragstart",p=>p.preventDefault()),a.addEventListener("wheel",p=>{if(p.ctrlKey)return;
+      g(a.classList.contains("am-whom-track")?a.scrollLeft:a.scrollLeft-d*ie.flickMs)}};a.addEventListener("pointerup",A),a.addEventListener("pointercancel",A),a.addEventListener("lostpointercapture",A),a.addEventListener("pointerleave",p=>{n||A(p)}),a.addEventListener("click",p=>{p.detail&&o>ie.clickGuard&&(p.preventDefault(),p.stopPropagation()),o=0},!0),a.addEventListener("dragstart",p=>p.preventDefault()),a.addEventListener("wheel",p=>{if(p.ctrlKey)return;
     if (a.classList.contains("am-whom-track")) {
       // Keep native horizontal wheel scrolling and let Lenis handle vertical gestures.
       if (T() && Math.abs(p.deltaX) > Math.abs(p.deltaY)) p.stopPropagation();
