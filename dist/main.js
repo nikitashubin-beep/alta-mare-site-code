@@ -834,6 +834,11 @@ function ta() {
     html body [data-drag][data-am-shared-rail]:not(.is-drag) { scroll-snap-type:x mandatory }
     [data-am-shared-rail] > :not([hidden]) { scroll-snap-align:start;scroll-snap-stop:always }
     [data-project-track] > [data-project-format]:not([hidden]) { flex-grow: 1 }
+    @media (min-width: 1280px) and (hover: hover) and (pointer: fine) {
+      #works [data-project-track][data-am-shared-rail] { overscroll-behavior-x: none }
+      #works [data-project-track][data-am-shared-rail]:not(.is-drag) { scroll-snap-type: x proximity }
+      #works [data-project-track][data-am-shared-rail] > :not([hidden]) { scroll-snap-stop: normal }
+    }
     @media (hover: hover) and (pointer: fine) {
       [data-project-track][data-am-shared-rail].is-drag [data-project-link] { cursor: inherit }
     }
@@ -844,6 +849,7 @@ function ta() {
     if (track._amDrag) continue;
     track._amDrag = true;
     const projectTrack = track.hasAttribute("data-project-track");
+    const homeWorks = projectTrack && Boolean(track.closest("#works"));
     const isHorizontal = () => !(track.hasAttribute("data-scene-track") && wide.matches);
     const canScroll = () => isHorizontal() && track.scrollWidth > track.clientWidth + 1;
     if (!track.classList.contains("am-whom-track")) installSharedRailSnap(track, isHorizontal);
@@ -991,6 +997,11 @@ function ta() {
 
     track.addEventListener("wheel", event => {
       if (event.ctrlKey || event.metaKey || event.altKey || pointer !== null) return;
+      if (homeWorks && wide.matches && fineHover.matches && !event.shiftKey) {
+        // Keep Lenis off horizontal input while the browser controls the rail and its inertia.
+        if (Math.abs(event.deltaX) > Math.abs(event.deltaY) && canScroll()) event.stopPropagation();
+        return;
+      }
       const smoothProject = projectTrack && fineHover.matches;
       if ((macSafari || smoothProject) && !event.shiftKey) {
         handleHorizontalWheel(event, smoothProject);
