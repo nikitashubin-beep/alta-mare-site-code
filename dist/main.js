@@ -851,6 +851,9 @@ function ta() {
   style.textContent = `
     html body [data-drag][data-am-shared-rail]:not(.is-drag) { scroll-snap-type:x mandatory }
     [data-am-shared-rail] > :not([hidden]) { scroll-snap-align:start;scroll-snap-stop:always }
+    @media (hover: hover) and (pointer: fine) {
+      [data-project-track][data-am-shared-rail] [data-project-link] { cursor: inherit }
+    }
     [data-am-shared-rail][data-am-rail-tail]::after {
       content:"";flex:0 0 var(--am-rail-tail-size);
       margin-inline-start:calc(-1 * var(--am-rail-tail-gap));
@@ -938,7 +941,18 @@ function ta() {
       pointer = null;
       if (dragging) {
         const points = stops();
-        settle(points[nearest(points, track.scrollLeft)], ie.settle);
+        const position = track.scrollLeft;
+        let destination = nearest(points, position);
+        if (event.type === "pointerup" && isHorizontal()) {
+          const initial = nearest(points, startScroll);
+          const movement = position - startScroll;
+          const neighbor = initial + Math.sign(movement);
+          if (destination === initial && neighbor !== initial && points[neighbor] !== undefined) {
+            const threshold = Math.min(40, Math.abs(points[neighbor] - points[initial]) * .2);
+            if (Math.abs(movement) >= threshold) destination = neighbor;
+          }
+        }
+        settle(points[destination], ie.settle);
       }
       dragging = false;
       track.classList.remove("is-drag");
@@ -1337,7 +1351,7 @@ window.amRevealTouchFooter=function(stripe){
   try{
     cover.animate(
       [{transform:"scaleX(1)"},{transform:"scaleX(0)"}],
-      {duration:1200,easing:"cubic-bezier(.25,.46,.45,.94)",fill:"both"}
+      {duration:amUsesIPhoneSafariEdges()?600:1200,easing:"cubic-bezier(.25,.46,.45,.94)",fill:"both"}
     ).finished.then(remove,remove);
   }catch{remove()}
   return true;
@@ -1433,7 +1447,7 @@ d==="preload"?entryReady(T).then(()=>{oe(ce.visited,"1"),_("anchor",C),A(),gt(l,
   const mount = (footer) => {
     const style = document.createElement('style');
     style.id = 'am-ios-footer-edge';
-    style.textContent = "@media (width < 768px) {\n  body .am-footer {\n    --am-footer-edge-height: calc(12px + env(safe-area-inset-bottom, 0px));\n    min-height: calc(54rem + var(--am-footer-edge-height));\n    padding-bottom: calc(2rem + var(--am-footer-edge-height));\n  }\n\n  footer.am-footer > .am-figma-stripe[data-am-illustration] {\n    bottom: var(--am-footer-edge-height);\n    height: 2rem;\n  }\n}\n\n[data-am-footer-end-marker] {\n  position: absolute;\n  inset: auto 0 0;\n  height: 12px;\n  visibility: hidden;\n  pointer-events: none;\n}\n\n#am-footer-toolbar-edge {\n  display: none;\n}\n\nhtml:not(.is-preload, .is-cover):not(:has([data-adaptive-menu][data-ui-open], [data-modal][data-ui-open], [data-popup].is-open))\n#am-footer-toolbar-edge:not([hidden]) {\n  display: block;\n  position: fixed;\n  z-index: 2147483647;\n  inset-inline: 0;\n  bottom: 0;\n  height: var(--am-footer-sampler-height, 12px);\n  background-color: var(--am-footer-tint, #fff4de);\n  /* WebKit can sample the background without painting over the stripe. */\n  -webkit-background-clip: text;\n  background-clip: text;\n  pointer-events: none;\n}\n\nhtml[data-am-iphone-footer-end] #am-footer-toolbar-edge {\n  --am-footer-sampler-height: 14px;\n}\n\nhtml[data-am-iphone-footer-end]:not(.is-preload, .is-cover):not(:has([data-adaptive-menu][data-ui-open], [data-modal][data-ui-open], [data-popup].is-open)),\nhtml[data-am-iphone-footer-end]:not(.is-preload, .is-cover):not(:has([data-adaptive-menu][data-ui-open], [data-modal][data-ui-open], [data-popup].is-open)) body {\n  background-color: #020838 !important;\n}\n";
+    style.textContent = "@media (width < 768px) {\n  body .am-footer {\n    --am-footer-edge-height: calc(12px + env(safe-area-inset-bottom, 0px));\n    min-height: calc(54rem + var(--am-footer-edge-height));\n    padding-bottom: calc(2rem + var(--am-footer-edge-height));\n  }\n\n  footer.am-footer > .am-figma-stripe[data-am-illustration] {\n    bottom: var(--am-footer-edge-height);\n    height: 2rem;\n  }\n}\n\n[data-am-footer-end-marker] {\n  position: absolute;\n  inset: auto 0 0;\n  height: 128px;\n  visibility: hidden;\n  pointer-events: none;\n}\n\n#am-footer-toolbar-edge {\n  display: none;\n}\n\nhtml:not(.is-preload, .is-cover):not(:has([data-adaptive-menu][data-ui-open], [data-modal][data-ui-open], [data-popup].is-open))\n#am-footer-toolbar-edge:not([hidden]) {\n  display: block;\n  position: fixed;\n  z-index: 2147483647;\n  inset-inline: 0;\n  bottom: 0;\n  height: 14px;\n  background-color: var(--am-footer-tint, #fff4de);\n  /* WebKit can sample the background without painting over the stripe. */\n  -webkit-background-clip: text;\n  background-clip: text;\n  pointer-events: none;\n}\n\nhtml[data-am-iphone-footer-end]:not(.is-preload, .is-cover):not(:has([data-adaptive-menu][data-ui-open], [data-modal][data-ui-open], [data-popup].is-open)),\nhtml[data-am-iphone-footer-end]:not(.is-preload, .is-cover):not(:has([data-adaptive-menu][data-ui-open], [data-modal][data-ui-open], [data-popup].is-open)) body {\n  background-color: #020838 !important;\n}\n";
     document.body.append(style);
 
     const edge = document.createElement('div');
@@ -1452,12 +1466,16 @@ d==="preload"?entryReady(T).then(()=>{oe(ce.visited,"1"),_("anchor",C),A(),gt(l,
     footer.append(endMarker);
 
     let lastColor;
+    // The 128px marker switches on at 64px from the end and off past 112px.
+    const enterEnd = .5;
+    const leaveEnd = .125;
+    const endAttribute = 'data-am-iphone-footer-end';
+    const root = document.documentElement;
     const observer = new IntersectionObserver(entries => {
       for (const entry of entries) {
         if (entry.target === endMarker) {
-          const viewportBottom = entry.rootBounds?.bottom ?? window.innerHeight;
-          const atEnd = entry.isIntersecting && entry.boundingClientRect.bottom <= viewportBottom + 1;
-          document.documentElement.toggleAttribute('data-am-iphone-footer-end', atEnd);
+          const threshold = root.hasAttribute(endAttribute) ? leaveEnd : enterEnd;
+          root.toggleAttribute(endAttribute, entry.isIntersecting && entry.intersectionRatio >= threshold);
           continue;
         }
         const visible = entry.isIntersecting && entry.intersectionRect.height > 0;
@@ -1471,7 +1489,7 @@ d==="preload"?entryReady(T).then(()=>{oe(ce.visited,"1"),_("anchor",C),A(),gt(l,
         if (edge.hidden) edge.hidden = false;
       }
     // Zero and epsilon distinguish edge contact from the first positive area.
-    }, { threshold: [0, Number.EPSILON, 11 / 12, 1] });
+    }, { threshold: [0, Number.EPSILON, leaveEnd, enterEnd] });
     observer.observe(footer);
     observer.observe(endMarker);
 
