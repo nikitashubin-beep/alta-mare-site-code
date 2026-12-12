@@ -1050,11 +1050,12 @@ function ta() {
       }
       if (!canScroll()) return;
       const x = Math.abs(event.deltaX), y = Math.abs(event.deltaY);
-      if (event.shiftKey && y > x) {
+      // Desktop browsers may deliver Shift+wheel already mapped onto the X axis.
+      if (event.shiftKey && (y > x || (fineHover.matches && x > 0))) {
         if (homeWorks) clearWheelSnap();
         event.preventDefault();
         event.stopPropagation();
-        const direction = Math.sign(event.deltaY);
+        const direction = Math.sign(y > x ? event.deltaY : event.deltaX);
         const continued = event.timeStamp - lastShift <= ie.wheelGap && direction === shiftDirection;
         lastShift = event.timeStamp;
         shiftDirection = direction;
