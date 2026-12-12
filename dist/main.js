@@ -819,7 +819,8 @@ function installSharedRailSnap(track, isHorizontal) {
     const lastCard = cards.at(-1);
     const horizontal = isHorizontal() && cards.length > 1 && lastCard.offsetLeft !== cards[0].offsetLeft;
     track.toggleAttribute("data-am-shared-rail", horizontal);
-    if (!horizontal) {
+    // Keep the detail gallery's native end padding while retaining its snap controller.
+    if (!horizontal || track.hasAttribute("data-am-project-gallery")) {
       track.removeAttribute("data-am-rail-tail");
       return;
     }
@@ -852,7 +853,7 @@ function ta() {
     html body [data-drag][data-am-shared-rail]:not(.is-drag) { scroll-snap-type:x mandatory }
     [data-am-shared-rail] > :not([hidden]) { scroll-snap-align:start;scroll-snap-stop:always }
     @media (hover: hover) and (pointer: fine) {
-      [data-project-track][data-am-shared-rail] [data-project-link] { cursor: inherit }
+      [data-project-track][data-am-shared-rail].is-drag [data-project-link] { cursor: inherit }
     }
     [data-am-shared-rail][data-am-rail-tail]::after {
       content:"";flex:0 0 var(--am-rail-tail-size);
