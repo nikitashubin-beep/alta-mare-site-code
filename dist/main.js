@@ -1028,7 +1028,17 @@ function ta() {
       if (nativeHomeWheel() && !event.shiftKey) {
         if (Math.abs(event.deltaX) > Math.abs(event.deltaY) && canScroll()) {
           event.stopPropagation();
+          const interrupted = target !== null;
           cancel();
+          if (interrupted && event.cancelable) {
+            // WebKit can drop the first native wheel delta after a programmatic scroll.
+            const mode = event.deltaMode;
+            event.preventDefault();
+            const unit = mode === 1 ? 16 : mode === 2 ? track.clientWidth : 1;
+            const position = track.scrollLeft;
+            track.scrollLeft = position + event.deltaX * unit;
+            wheelMoved ||= track.scrollLeft !== position;
+          }
           deferWheelSnap();
         }
         return;
