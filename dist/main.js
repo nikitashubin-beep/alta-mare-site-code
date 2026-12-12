@@ -826,6 +826,7 @@ function ta() {
   const gsap = window.gsap;
   const wide = matchMedia("(min-width: " + R.minWidth + "px)");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const fineHover = matchMedia("(hover: hover) and (pointer: fine)");
   const macSafari = navigator.vendor === "Apple Computer, Inc." && navigator.maxTouchPoints === 0 &&
     /Macintosh.*Version\/[\d.]+.*Safari\//.test(navigator.userAgent);
   const style = document.createElement("style");
@@ -842,6 +843,7 @@ function ta() {
   for (const track of O("[data-drag]")) {
     if (track._amDrag) continue;
     track._amDrag = true;
+    const projectTrack = track.hasAttribute("data-project-track");
     const isHorizontal = () => !(track.hasAttribute("data-scene-track") && wide.matches);
     const canScroll = () => isHorizontal() && track.scrollWidth > track.clientWidth + 1;
     if (!track.classList.contains("am-whom-track")) installSharedRailSnap(track, isHorizontal);
@@ -877,11 +879,11 @@ function ta() {
           overwrite: true, onComplete: finish, onInterrupt: finish });
       }
     };
-    const step = direction => {
+    const step = (direction, smoothProject = false) => {
       const points = stops();
       const current = nearest(points, target ?? track.scrollLeft);
       const next = Math.max(0, Math.min(points.length - 1, current + direction));
-      if (next !== current) settle(points[next], .36);
+      if (next !== current) settle(points[next], smoothProject ? .46 : .36, smoothProject ? "sine.inOut" : undefined);
     };
 
     track.addEventListener("pointerdown", event => {
@@ -948,9 +950,10 @@ function ta() {
     track.addEventListener("dragstart", event => { if (isHorizontal()) event.preventDefault(); });
 
     let trackpadGesture;
-    const handleSafariTrackpad = event => {
+    const handleHorizontalWheel = (event, smoothProject) => {
       const { timeStamp: now, deltaX, deltaY } = event;
       const x = Math.abs(deltaX), y = Math.abs(deltaY);
+      if (smoothProject && x === 0 && y > 0) return;
       const previous = trackpadGesture;
       const locked = previous && now - previous.last <= 150;
       if (locked && !isHorizontal()) {
@@ -983,13 +986,14 @@ function ta() {
       }
 
       trackpadGesture = { direction, start: now, last: now, peak: x, magnitude: x, trough: Infinity };
-      step(direction);
+      step(direction, smoothProject);
     };
 
     track.addEventListener("wheel", event => {
       if (event.ctrlKey || event.metaKey || event.altKey || pointer !== null) return;
-      if (macSafari && !event.shiftKey) {
-        handleSafariTrackpad(event);
+      const smoothProject = projectTrack && fineHover.matches;
+      if ((macSafari || smoothProject) && !event.shiftKey) {
+        handleHorizontalWheel(event, smoothProject);
         return;
       }
       if (!canScroll()) return;
