@@ -882,7 +882,7 @@ function ta() {
     const nearest = (points, position) => points.reduce((best, point, index) =>
       Math.abs(point - position) < Math.abs(points[best] - position) ? index : best, 0);
     const cancel = () => animation?.kill();
-    const settle = (left, duration) => {
+    const settle = (left, duration, ease = "am-soft") => {
       cancel();
       const snap = track.style.scrollSnapType;
       track.style.scrollSnapType = "none";
@@ -896,7 +896,7 @@ function ta() {
         track.scrollLeft = left;
         finish();
       } else {
-        animation = gsap.to(track, { scrollLeft: left, duration, ease: "am-soft",
+        animation = gsap.to(track, { scrollLeft: left, duration, ease,
           overwrite: true, onComplete: finish, onInterrupt: finish });
       }
     };
@@ -944,16 +944,17 @@ function ta() {
         const points = stops();
         const position = track.scrollLeft;
         let destination = nearest(points, position);
+        const projectRelease = event.type === "pointerup" && track.hasAttribute("data-project-track");
         if (event.type === "pointerup" && isHorizontal()) {
           const initial = nearest(points, startScroll);
           const movement = position - startScroll;
           const neighbor = initial + Math.sign(movement);
           if (destination === initial && neighbor !== initial && points[neighbor] !== undefined) {
-            const threshold = Math.min(40, Math.abs(points[neighbor] - points[initial]) * .2);
+            const threshold = Math.min(projectRelease ? 28 : 40, Math.abs(points[neighbor] - points[initial]) * .2);
             if (Math.abs(movement) >= threshold) destination = neighbor;
           }
         }
-        settle(points[destination], ie.settle);
+        settle(points[destination], projectRelease ? .46 : ie.settle, projectRelease ? "sine.inOut" : undefined);
       }
       dragging = false;
       track.classList.remove("is-drag");
