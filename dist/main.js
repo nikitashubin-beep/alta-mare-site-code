@@ -835,9 +835,7 @@ function ta() {
     [data-am-shared-rail] > :not([hidden]) { scroll-snap-align:start;scroll-snap-stop:always }
     [data-project-track] > [data-project-format]:not([hidden]) { flex-grow: 1 }
     @media (min-width: 1280px) and (hover: hover) and (pointer: fine) {
-      #works [data-project-track][data-am-shared-rail] { overscroll-behavior-x: none }
-      #works [data-project-track][data-am-shared-rail]:not(.is-drag) { scroll-snap-type: x proximity }
-      #works [data-project-track][data-am-shared-rail] > :not([hidden]) { scroll-snap-stop: normal }
+      #works [data-project-track][data-am-shared-rail] { overscroll-behavior-x: none; scroll-snap-type: none }
     }
     @media (hover: hover) and (pointer: fine) {
       [data-project-track][data-am-shared-rail].is-drag [data-project-link] { cursor: inherit }
