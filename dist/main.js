@@ -890,6 +890,35 @@ function ta() {
       if (next !== current) settle(points[next], smoothProject ? .46 : .36, smoothProject ? "sine.inOut" : undefined);
     };
 
+    const nativeHomeWheel = () => homeWorks && wide.matches && fineHover.matches;
+    let wheelIdle = 0;
+    let wheelMoved = false;
+    const clearWheelSnap = () => {
+      clearTimeout(wheelIdle);
+      wheelIdle = 0;
+      wheelMoved = false;
+    };
+    const deferWheelSnap = () => {
+      clearTimeout(wheelIdle);
+      wheelIdle = window.setTimeout(() => {
+        const moved = wheelMoved;
+        clearWheelSnap();
+        if (!moved || pointer !== null || !nativeHomeWheel() || !canScroll()) return;
+        const position = track.scrollLeft;
+        const end = track.scrollWidth - track.clientWidth;
+        if (position <= 1 || end - position <= 1) return;
+        const points = stops();
+        const destination = points[nearest(points, position)];
+        if (Math.abs(destination - position) > 1) settle(destination, .36, "sine.inOut");
+      }, 140);
+    };
+    if (homeWorks) track.addEventListener("scroll", () => {
+      // Native inertia may keep the rail moving after the final wheel event.
+      if (!wheelIdle) return;
+      wheelMoved = true;
+      deferWheelSnap();
+    }, { passive: true });
+
     track.addEventListener("pointerdown", event => {
       if (pointer !== null || !event.isPrimary || !canScroll()) return;
       if (event.pointerType !== "mouse") {
@@ -900,6 +929,7 @@ function ta() {
       }
       if (event.button !== 0) return;
       event.preventDefault();
+      if (homeWorks) clearWheelSnap();
       if (target !== null) track.classList.add("is-drag");
       cancel();
       pointer = event.pointerId;
@@ -995,9 +1025,12 @@ function ta() {
 
     track.addEventListener("wheel", event => {
       if (event.ctrlKey || event.metaKey || event.altKey || pointer !== null) return;
-      if (homeWorks && wide.matches && fineHover.matches && !event.shiftKey) {
-        // Keep Lenis off horizontal input while the browser controls the rail and its inertia.
-        if (Math.abs(event.deltaX) > Math.abs(event.deltaY) && canScroll()) event.stopPropagation();
+      if (nativeHomeWheel() && !event.shiftKey) {
+        if (Math.abs(event.deltaX) > Math.abs(event.deltaY) && canScroll()) {
+          event.stopPropagation();
+          cancel();
+          deferWheelSnap();
+        }
         return;
       }
       const smoothProject = projectTrack && fineHover.matches;
@@ -1008,6 +1041,7 @@ function ta() {
       if (!canScroll()) return;
       const x = Math.abs(event.deltaX), y = Math.abs(event.deltaY);
       if (event.shiftKey && y > x) {
+        if (homeWorks) clearWheelSnap();
         event.preventDefault();
         event.stopPropagation();
         const direction = Math.sign(event.deltaY);
